@@ -10,7 +10,7 @@
       store: "SQLite WAL (Local)",
       guar: "Zero Fake Metrics",
       img: "assets/reel-stages.jpg",
-      alt: "Mia Developmental Stages 3D render",
+      alt: "Ascending ceramic, frosted glass, obsidian seed, and copper ring sculpture on travertine",
     },
     memory: {
       index: "02 / 05 — Memory & Sleep",
@@ -22,7 +22,7 @@
       store: "4 CoALA Tiers",
       guar: "User ON/OFF Control",
       img: "assets/reel-memory.jpg",
-      alt: "Memory architecture geometric composition",
+      alt: "Four floating architectural strata of frosted alabaster glass, limestone, satin brass, and copper",
     },
     emotion: {
       index: "03 / 05 — Affect & Chat",
@@ -34,7 +34,7 @@
       store: "Local Interest Graph",
       guar: "Zero Filler Prompts",
       img: "assets/reel-emotion.jpg",
-      alt: "Affective computing liquid gold sculpture",
+      alt: "Silk cream ribbons, champagne crystal, and molten burnished copper droplets on warm linen",
     },
     devices: {
       index: "04 / 05 — Universal Devices",
@@ -46,7 +46,7 @@
       store: "MCP JSON-RPC 2.0",
       guar: "Allowlisted Drivers",
       img: "assets/reel-devices.jpg",
-      alt: "Universal device ecosystem cinema still",
+      alt: "Matte obsidian phone, brushed titanium laptop, and ceramic orb linked by copper arcs on travertine",
     },
     safety: {
       index: "05 / 05 — Safety & Limits",
@@ -58,7 +58,7 @@
       store: "Immutable Audit Log",
       guar: "Global Kill Switch",
       img: "assets/reel-safety.jpg",
-      alt: "Safety architecture miniature diorama",
+      alt: "Sunlit miniature diorama of translucent acrylic modules and warm brass gears on stone plinth",
     },
   };
 
