@@ -26,6 +26,10 @@
       headers: { "Content-Type": "application/json" },
       ...opts,
     });
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`${res.status}: ${text.slice(0, 120)}`);
+    }
     return res.json();
   }
 
@@ -211,19 +215,23 @@
 
   async function sendMessage(text) {
     addMessage("user", text);
-    const resp = await api("/api/chat", {
-      method: "POST",
-      body: JSON.stringify({ message: text }),
-    });
-    const t = resp.thought;
-    const meta = `lang=${resp.language} · intent=${t.intent} · mode=${t.mode} · mood=${t.mia_affect.mood_label}` +
-      (resp.promoted_to ? ` · ★ PROMOTED: ${resp.promoted_to}` : "");
-    addMessage("mia", resp.reply, meta);
-    if (resp.pending_confirmations && resp.pending_confirmations.length) {
-      const first = resp.pending_confirmations[0];
-      openConfirmDialog(first.id, first.reason);
+    try {
+      const resp = await api("/api/chat", {
+        method: "POST",
+        body: JSON.stringify({ message: text }),
+      });
+      const t = resp.thought;
+      const meta = `lang=${resp.language} · intent=${t.intent} · mode=${t.mode} · mood=${t.mia_affect.mood_label}` +
+        (resp.promoted_to ? ` · ★ PROMOTED: ${resp.promoted_to}` : "");
+      addMessage("mia", resp.reply, meta);
+      if (resp.pending_confirmations && resp.pending_confirmations.length) {
+        const first = resp.pending_confirmations[0];
+        openConfirmDialog(first.id, first.reason);
+      }
+      await refreshAll();
+    } catch (err) {
+      addMessage("mia", `Couldn't send that (${err.message}). Try again?`, "Error");
     }
-    await refreshAll();
   }
 
   // Wire UI handlers
@@ -302,6 +310,6 @@
     }
   });
 
-  addMessage("mia", "Hello! I'm Mia — born at Stage 1 with 9-month prenatal scaffolding. Teach me, talk in any language, or control your devices safely.", "Ready");
+  addMessage("mia", "Hey! I'm Mia. Chat, teach me stuff, or ask me to handle a device.", "Ready");
   refreshAll();
 })();

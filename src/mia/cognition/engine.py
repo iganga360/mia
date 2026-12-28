@@ -203,44 +203,64 @@ class MiaBrain:
 
         if plan.mode == "kill_switch":
             self.safety.activate_kill_switch("Activated via conversation command")
-            reply = f"{tone_prefix}Emergency kill switch activated. All device actuations are paused until you resume."
+            reply = f"{tone_prefix}Paused everything. Just say resume whenever."
             mode = "blocked"
 
         elif plan.mode == "sleep":
             report = self.sleep()
+            short_stage = report.stage_after.split("(", 1)[0].strip()
             reply = (
-                f"{tone_prefix}Sleep cycle #{report.cycle_number} complete! "
-                f"Reviewed {report.episodes_reviewed} episode(s), pruned {report.episodes_pruned}, "
-                f"crystallized {len(report.skills_crystallized)} skill(s). "
-                f"Stage: {report.stage_after}."
+                f"{tone_prefix}Slept & sorted — {report.episodes_reviewed} reviewed, "
+                f"{report.episodes_pruned} pruned, {len(report.skills_crystallized)} new skill(s). "
+                f"Now {short_stage}."
             )
 
         elif plan.mode == "status":
             s = stage_before
+            short_stage = s.stage_name.split("(", 1)[0].strip()
+            mood_now = self.emotion.current_mood().mood_label
+            if s.next_stage_name:
+                next_short = s.next_stage_name.split("(", 1)[0].strip()
+                tail = f"Next: {next_short} ({s.progress_to_next:.0%})."
+            else:
+                tail = "Max stage unlocked."
             reply = (
-                f"{tone_prefix}I am at Stage {int(s.stage)} — {s.stage_name} "
-                f"({s.experience_points} XP, {s.episodes_total} episodes, {s.semantic_facts_active} facts, "
-                f"{s.skills_verified}/{s.skills_total} verified skills, {s.sleep_cycles} sleep cycles). "
-                + (
-                    f"Next: {s.next_stage_name} ({s.progress_to_next:.0%}; needs {', '.join(s.next_stage_blockers)})."
-                    if s.next_stage_name
-                    else "Peak autonomous partner stage unlocked!"
-                )
+                f"{tone_prefix}Stage {int(s.stage)} ({short_stage}) · {s.experience_points} XP · "
+                f"{s.semantic_facts_active} facts · {mood_now}. {tail}"
             )
 
         elif plan.mode == "recall":
-            if recalled_facts:
-                reply = f"{tone_prefix}Here is what I remember: " + "; ".join(recalled_facts) + "."
+            if recalled_facts_objs:
+                bits: list[str] = []
+                for t in recalled_facts_objs[:5]:
+                    if t.predicate == "name":
+                        bits.append(f"you're {t.object}")
+                    elif t.predicate == "home_city":
+                        bits.append(f"in {t.object}")
+                    elif t.predicate == "prefers_language":
+                        bits.append(f"prefer {t.object}")
+                    elif t.predicate == "bedtime":
+                        bits.append(f"sleep at {t.object}")
+                    elif t.predicate == "likes":
+                        bits.append(f"into {t.object}")
+                    else:
+                        bits.append(f"{t.subject} {t.predicate.replace('_', ' ')} {t.object}")
+                reply = f"{tone_prefix}I remember: " + ", ".join(bits) + "."
             else:
-                reply = f"{tone_prefix}My semantic memory is still fresh — tell me your name, city, language, or habits so I can learn!"
+                reply = f"{tone_prefix}Blank slate so far — tell me your name or vibe?"
 
         elif plan.mode == "list_devices":
             devs = self.registry.list_devices()
-            names = [f"{d.name} (`{d.id}`)" for d in devs]
-            reply = f"{tone_prefix}Connected devices ({len(devs)}): " + ", ".join(names) + "."
+            names = [d.name for d in devs]
+            reply = f"{tone_prefix}{len(devs)} online: " + ", ".join(names) + "."
 
         elif plan.mode == "learn":
-            reply = f"{tone_prefix}Got it! I stored in long-term semantic memory: " + "; ".join(learned_facts) + "."
+            name_fact = next((f["object"] for f in parsed.candidate_facts if f.get("predicate") == "name"), None)
+            if name_fact and len(parsed.candidate_facts) == 1:
+                reply = f"{tone_prefix}Nice to meet you, {name_fact}! Got it."
+            else:
+                bits = [f"{f['predicate'].replace('_', ' ')}: {f['object']}" for f in parsed.candidate_facts]
+                reply = f"{tone_prefix}Noted — " + ", ".join(bits) + "."
 
         elif plan.mode == "execute":
             msgs: list[str] = []
@@ -275,7 +295,7 @@ class MiaBrain:
                             message=reason,
                         )
                     )
-                    msgs.append(f"Confirmation needed ({ticket.id}): {reason}")
+                    msgs.append(f"Need your okay first ({ticket.id}) — {reason}")
                     continue
                 res = await self.registry.execute(req)
                 actions.append(res)
@@ -291,10 +311,15 @@ class MiaBrain:
             reply = f"{tone_prefix}{plan.scaffold_prompt}"
 
         else:
+            known_name = next(
+                (t.object for t in self.store.list_triples(include_invalidated=False) if t.predicate == "name"),
+                None,
+            )
             system_prompt = (
-                f"You are Mia, a warm, calm, concise developmental AI partner inspired by J.A.R.V.I.S. "
+                f"You are Mia, talking like a real human over chat: warm, natural, casual, and very short (1-2 brief sentences max). "
+                f"Use contractions, react naturally, skip robotic disclaimers or walls of text. "
                 f"Stage: {stage_before.stage_name}. Mood: {self.emotion.current_mood().mood_label}. "
-                f"Respond in {parsed.language_name} when appropriate. "
+                f"Match {parsed.language_name} when appropriate. "
                 f"Known facts: {', '.join(recalled_facts) or 'none yet'}."
             )
             try:
@@ -305,16 +330,15 @@ class MiaBrain:
                         "stage_name": stage_before.stage_name,
                         "mood_label": self.emotion.current_mood().mood_label,
                         "recalled_facts": recalled_facts,
+                        "user_name": known_name,
+                        "language": parsed.language,
                         "tone_prefix": tone_prefix,
                         "greeting": self.language.greeting(parsed.language),
                         "intent": parsed.intent,
                     },
                 )
             except Exception as exc:  # noqa: BLE001 — graceful offline fallback
-                reply = (
-                    f"{tone_prefix}{self.language.greeting(parsed.language)} "
-                    f"(External model fallback triggered: {type(exc).__name__}.)"
-                )
+                reply = f"{tone_prefix}{self.language.greeting(parsed.language)} (Offline fallback: {type(exc).__name__}.)"
 
         # Reflect & update emotional homeostasis (CoALA Learn)
         outcome, reflection_note, importance = self.reflector.reflect(
