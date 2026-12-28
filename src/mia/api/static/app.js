@@ -3,6 +3,7 @@
   let currentTab = "skill_cats";
   let killed = false;
   let strongMem = true;
+  let autoSelect = true;
   let activeConfirmId = null;
 
   const $ = (id) => document.getElementById(id);
@@ -35,7 +36,7 @@
   }
 
   async function refreshAll() {
-    const [status, devData, memData, cfmData, auditData, prefsData, interestData] = await Promise.all([
+    const [status, devData, memData, cfmData, auditData, prefsData, interestData, capsData, goalsData] = await Promise.all([
       api("/api/status"),
       api("/api/devices"),
       api("/api/memory"),
@@ -43,10 +44,12 @@
       api("/api/audit?limit=30"),
       api("/api/preferences"),
       api("/api/interests"),
+      api("/api/capabilities"),
+      api("/api/goals"),
     ]);
     renderStatus(status);
     renderDevices(devData.devices || []);
-    renderMemoryTab(memData, cfmData.pending || [], auditData.events || [], prefsData.skills || [], interestData);
+    renderMemoryTab(memData, cfmData.pending || [], auditData.events || [], prefsData.skills || [], interestData, capsData, goalsData.goals || []);
   }
 
   function renderStatus(s) {
@@ -54,6 +57,7 @@
     const m = s.mood;
     killed = Boolean(s.safety.kill_switch_active);
     strongMem = s.strong_memory !== false;
+    autoSelect = s.auto_select !== false;
 
     $("stageBadge").textContent = `Stage ${g.stage} · ${g.stage_name}`;
     $("moodBadge").textContent = `Mood: ${m.mood_label}`;
@@ -61,6 +65,11 @@
     $("xpText").textContent = `${g.experience_points} XP`;
     $("safetyState").textContent = killed ? "KILL SWITCH ACTIVE" : "Safety Armed";
     $("killBtn").textContent = killed ? "Resume Mia" : "Kill Switch";
+    const autoBtn = $("autoSelectBtn");
+    autoBtn.textContent = autoSelect ? "Auto-Select: ON" : "Auto-Select: OFF";
+    autoBtn.setAttribute("aria-pressed", String(autoSelect));
+    autoBtn.classList.toggle("mem-on", autoSelect);
+    autoBtn.classList.toggle("mem-off", !autoSelect);
     const memBtn = $("strongMemBtn");
     memBtn.textContent = strongMem ? "Strong Memory: ON" : "Strong Memory: OFF";
     memBtn.setAttribute("aria-pressed", String(strongMem));
@@ -152,7 +161,7 @@
     });
   }
 
-  function renderMemoryTab(mem, pending, events, skillCats = [], interestData = {}) {
+  function renderMemoryTab(mem, pending, events, skillCats = [], interestData = {}, capsData = {}, goals = []) {
     const body = $("memoryBody");
     body.replaceChildren();
 
@@ -162,7 +171,7 @@
         el.className = "entry toggle-row";
         const info = document.createElement("div");
         const title = document.createElement("strong");
-        title.textContent = sc.label;
+        title.textContent = sc.code ? `${sc.code} · ${sc.label}` : sc.label;
         const desc = document.createElement("div");
         desc.className = "desc";
         desc.textContent = sc.description;
@@ -179,6 +188,105 @@
           await refreshAll();
         });
         el.append(info, btn);
+        body.appendChild(el);
+      });
+      return;
+    }
+
+    if (currentTab === "goals") {
+      const form = document.createElement("form");
+      form.className = "chat-form";
+      const inp = document.createElement("input");
+      inp.placeholder = "New goal (steps separated by ;)";
+      inp.required = true;
+      const submit = document.createElement("button");
+      submit.type = "submit";
+      submit.className = "btn primary";
+      submit.textContent = "Add";
+      form.append(inp, submit);
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const parts = inp.value.split(";").map((s) => s.trim()).filter(Boolean);
+        if (!parts.length) return;
+        await api("/api/goals", {
+          method: "POST",
+          body: JSON.stringify({ title: parts[0], steps: parts.length > 1 ? parts.slice(1) : [parts[0]] }),
+        });
+        inp.value = "";
+        await refreshAll();
+      });
+      body.appendChild(form);
+
+      if (!goals.length) {
+        const empty = document.createElement("div");
+        empty.className = "entry desc";
+        empty.textContent = "No goals yet. Add a goal above to track step by step.";
+        body.appendChild(empty);
+        return;
+      }
+      goals.slice().reverse().forEach((g) => {
+        const card = document.createElement("div");
+        card.className = "entry";
+        const head = document.createElement("strong");
+        const skillTag = (g.auto_skills || []).length ? ` [${g.auto_skills.join(", ")}]` : "";
+        head.textContent = `${g.title} (${g.status})${skillTag}`;
+        card.appendChild(head);
+        (g.steps || []).forEach((st, idx) => {
+          const row = document.createElement("div");
+          row.className = "toggle-row";
+          row.style.marginTop = "0.3rem";
+          const lbl = document.createElement("span");
+          lbl.className = "desc";
+          lbl.textContent = `${idx + 1}. ${st.title}`;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `pill-toggle${st.status === "done" ? " on" : ""}`;
+          btn.textContent = st.status;
+          btn.addEventListener("click", async () => {
+            const next = st.status === "done" ? "pending" : "done";
+            await api(`/api/goals/${g.id}/steps/${idx}`, {
+              method: "POST",
+              body: JSON.stringify({ status: next }),
+            });
+            await refreshAll();
+          });
+          row.append(lbl, btn);
+          card.appendChild(row);
+        });
+        body.appendChild(card);
+      });
+      return;
+    }
+
+    if (currentTab === "limits") {
+      const h1 = document.createElement("div");
+      h1.className = "entry";
+      h1.innerHTML = "<strong>Infrastructure &amp; Authority Required</strong>";
+      body.appendChild(h1);
+      (capsData.infra_gated || []).forEach((g) => {
+        const el = document.createElement("div");
+        el.className = "entry";
+        const t = document.createElement("strong");
+        t.textContent = g.label;
+        const d = document.createElement("div");
+        d.className = "desc";
+        d.textContent = g.requirement;
+        el.append(t, d);
+        body.appendChild(el);
+      });
+      const h2 = document.createElement("div");
+      h2.className = "entry";
+      h2.innerHTML = "<strong>System Limitations</strong>";
+      body.appendChild(h2);
+      (capsData.limitations || []).forEach((lim) => {
+        const el = document.createElement("div");
+        el.className = "entry";
+        const t = document.createElement("strong");
+        t.textContent = lim.claim;
+        const d = document.createElement("div");
+        d.className = "desc";
+        d.textContent = lim.reality;
+        el.append(t, d);
         body.appendChild(el);
       });
       return;
@@ -313,6 +421,16 @@
     if (!text) return;
     input.value = "";
     await sendMessage(text);
+  });
+
+  $("autoSelectBtn").addEventListener("click", async () => {
+    const res = await api("/api/preferences/auto-select", {
+      method: "POST",
+      body: JSON.stringify({ enabled: !autoSelect }),
+    });
+    autoSelect = Boolean(res.auto_select);
+    addMessage("mia", autoSelect ? "Auto-select on." : "Auto-select off.", "Skills");
+    await refreshAll();
   });
 
   $("strongMemBtn").addEventListener("click", async () => {

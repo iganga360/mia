@@ -1,23 +1,35 @@
 # Natural Chat & Merged Agent
 
-Mia chats clean, short, and human—**no unsolicited suggestions, menus, or filler questions**—while keeping her full agent loop active underneath.
+Mia chats clean, short, and human—**no unsolicited suggestions, menus, or filler questions**—while auto-selecting the right skill mode and actions underneath.
 
-## Built-in Toggleable Skill Modes (`ON` / `OFF`)
+## Auto-Select & Toggleable Skill Modes (`ON` / `OFF`)
 
-- **Web Search** (`web_search`)
-- **Social Media** (`social_media`)
-- **Reverse Engineering** (`reverse_engineering`)
-- **Coding & Systems** (`coding_systems`)
-- **Device & IoT** (`device_control`)
-- **Security & Safety** (`security_safety`)
-- **Writing & Design** (`writing_design`)
-- **Analytics & Strategy** (`analytics_strategy`)
+When **Auto-Select** is ON (default), Mia automatically picks the matching enabled skill mode(s) per message and goal.
+
+- `01` **Web Search** — search, fact-check, summarize live info
+- `02` **Social Media** — hooks, captions, comments, trend reads
+- `03` **Reverse Engineering** — break down apps, APIs, binaries, protocols, flows
+- `04` **Coding & Systems** — build, debug, refactor, automate
+- `05` **Device & IoT** — Android, Desktop, Matter/Home Assistant
+- `06` **Security & Safety** — threat checks, rulesets, audit logs, kill switch
+- `07` **Writing & Design** — clean copy, UI layout, concise docs
+- `08` **Analytics & Strategy** — metrics, retention, growth loops
+- `35` **Project Management** — Track tasks, dependencies and progress
+- `36` **Business Intelligence** — Generate operational insights
+- `37` **Inventory Management** — Track stock through connected systems
+- `38` **Financial Analysis** — Analyse budgets, expenses and financial data
+- `39` **Sales Automation** — Support lead management and follow-ups
+- `40` **Multi-Agent Coordination** — Coordinate specialised agents and workflows where supported
+
+## Step-by-Step Goal Tracker
+
+Track multi-step goals with explicit step statuses (`pending` → `in_progress` → `done` / `blocked`) in the **Goals** tab or via `GET/POST /api/goals`.
 
 ## Strong Memory (`ON` / `OFF`)
 
 - **ON (default):** saves personal facts, recalls context naturally, and builds long-term episodes.
-- **OFF:** pauses saving new personal facts and disables long-term recall in chat (existing memories stay untouched until switched back ON).
+- **OFF:** pauses saving/recalling personal facts (existing facts stay untouched).
 
 ## Instagram-Style Mindset Graph (100% Local)
 
-Mia tracks ranked topic affinities (`0–100%`) using frequency, recency decay, message depth, and positive/negative reaction cues (`🔥`, `love`, `meh`, `ugh`). Fully visible and resettable in the **Mindset** tab or via `GET /api/interests` & `POST /api/interests/reset`.
+Ranked topic affinities (`0–100%`) using frequency, recency decay, message depth, and positive/negative cues (`🔥`, `love`, `meh`, `ugh`). Inspect or reset anytime via the **Mindset** tab or `/api/interests`.

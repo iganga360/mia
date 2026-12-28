@@ -22,6 +22,7 @@
         <span class="pill" id="stageBadge">Stage 1 · Newborn</span>
         <span class="pill mood-pill" id="moodBadge">Mood: calm</span>
         <span class="pill provider-pill" id="providerBadge">Brain: local</span>
+        <button type="button" class="btn secondary" id="autoSelectBtn" aria-pressed="true">Auto-Select: ON</button>
         <button type="button" class="btn secondary" id="strongMemBtn" aria-pressed="true">Strong Memory: ON</button>
         <button type="button" class="btn secondary" id="sleepBtn">Sleep Consolidate</button>
         <button type="button" class="btn secondary" id="teachOpenBtn">Teach Skill</button>
@@ -79,12 +80,14 @@
 
       <section class="panel memory-panel" aria-labelledby="memoryHeading">
         <div class="panel-head">
-          <h2 id="memoryHeading">Memory, Skills &amp; Mindset</h2>
+          <h2 id="memoryHeading">Skills, Goals, Mindset &amp; Limits</h2>
           <span class="hint" id="safetyState">Safety Armed</span>
         </div>
         <div class="tabs" role="tablist">
           <button type="button" class="tab active" data-tab="skill_cats">Skill Modes</button>
+          <button type="button" class="tab" data-tab="goals">Goals</button>
           <button type="button" class="tab" data-tab="mindset">Mindset</button>
+          <button type="button" class="tab" data-tab="limits">Limits</button>
           <button type="button" class="tab" data-tab="facts">Facts</button>
           <button type="button" class="tab" data-tab="skills">Taught</button>
           <button type="button" class="tab" data-tab="confirm">Safety</button>

@@ -6,6 +6,7 @@ from typing import Any
 
 from mia.cognition.decision import DecisionPlanner
 from mia.cognition.emotion import EmotionEngine
+from mia.cognition.goals import GoalTracker
 from mia.cognition.interest_graph import InterestGraphEngine
 from mia.cognition.language import LanguageEngine
 from mia.cognition.reflection import ReflectionEngine
@@ -54,6 +55,7 @@ class MiaBrain:
         self.language = LanguageEngine()
         self.skill_catalog = SkillCategoryManager(self.store)
         self.interests = InterestGraphEngine(self.store)
+        self.goals = GoalTracker(self.store)
         self.planner = DecisionPlanner(
             self.memory,
             scaffold_threshold=self.settings.scaffold_confidence_threshold,
@@ -77,9 +79,18 @@ class MiaBrain:
         self.store.append_audit("preferences", "strong_memory_toggled", {"enabled": flag})
         return flag
 
+    def capabilities(self) -> dict[str, Any]:
+        return {
+            "auto_select": self.skill_catalog.is_auto_select_enabled(),
+            "skills": self.skill_catalog.list_categories(),
+            "infra_gated": self.skill_catalog.list_infra_capabilities(),
+            "limitations": self.skill_catalog.list_limitations(),
+        }
+
     def preferences(self) -> dict[str, Any]:
         return {
             "strong_memory": self.is_strong_memory_enabled(),
+            "auto_select": self.skill_catalog.is_auto_select_enabled(),
             "skills": self.skill_catalog.list_categories(),
         }
 
@@ -94,8 +105,10 @@ class MiaBrain:
             "safety": self.safety.status(),
             "devices_count": len(self.registry.list_devices()),
             "strong_memory": self.is_strong_memory_enabled(),
+            "auto_select": self.skill_catalog.is_auto_select_enabled(),
             "enabled_skills": self.skill_catalog.enabled_ids(),
             "mindset": self.interests.snapshot(),
+            "goals_count": len(self.goals.list_goals()),
         }
 
     def growth_snapshot(self) -> DevelopmentalSnapshot:
@@ -200,8 +213,9 @@ class MiaBrain:
         user_affect = self.emotion.detect_user_affect(text)
 
         strong_mem = self.is_strong_memory_enabled()
-        matched_skills = self.skill_catalog.match(text, include_disabled=False)
+        matched_skills = self.skill_catalog.auto_select(text)
         all_matched_skills = self.skill_catalog.match(text, include_disabled=True)
+        boundary = self.skill_catalog.detect_boundary(text)
 
         # Update local-first Instagram-style user mindset & interest affinities.
         mindset = self.interests.observe(
@@ -237,7 +251,12 @@ class MiaBrain:
         mode = plan.mode
         reply = ""
 
-        if plan.mode == "kill_switch":
+        if boundary is not None and plan.mode in {"converse", "scaffold"}:
+            kind, note = boundary
+            mode = "blocked" if kind == "infra_gate" else "converse"
+            reply = f"{tone_prefix}{note}"
+
+        elif plan.mode == "kill_switch":
             self.safety.activate_kill_switch("Activated via conversation command")
             reply = f"{tone_prefix}Paused everything. Just say resume whenever."
             mode = "blocked"

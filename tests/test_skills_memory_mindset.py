@@ -88,7 +88,32 @@ def test_preferences_and_interests_api() -> None:
         prefs = client.get("/api/preferences")
         assert prefs.status_code == 200
         assert prefs.json()["strong_memory"] is True
-        assert len(prefs.json()["skills"]) == 8
+        assert prefs.json()["auto_select"] is True
+        assert len(prefs.json()["skills"]) == 14
+        codes = {s["code"] for s in prefs.json()["skills"]}
+        assert {"35", "36", "37", "38", "39", "40"} <= codes
+
+        caps = client.get("/api/capabilities")
+        assert caps.status_code == 200
+        assert len(caps.json()["infra_gated"]) == 9
+        assert len(caps.json()["limitations"]) == 8
+
+        auto_off = client.post("/api/preferences/auto-select", json={"enabled": False})
+        assert auto_off.status_code == 200 and auto_off.json()["auto_select"] is False
+        client.post("/api/preferences/auto-select", json={"enabled": True})
+
+        goal = client.post("/api/goals", json={"title": "Launch finance dashboard", "steps": ["Track expenses", "Review BI report"]})
+        assert goal.status_code == 200
+        gid = goal.json()["id"]
+        assert goal.json()["steps"][0]["status"] == "in_progress"
+        upd = client.post(f"/api/goals/{gid}/steps/0", json={"status": "done"})
+        assert upd.status_code == 200 and upd.json()["steps"][1]["status"] == "in_progress"
+
+        # Honest infra gate & limitation replies via chat
+        r_plc = client.post("/api/chat", json={"message": "connect to plc scada industrial machine"})
+        assert "PLC, SCADA" in r_plc.json()["reply"]
+        r_lim = client.post("/api/chat", json={"message": "give me unlimited memory forever"})
+        assert "limits" in r_lim.json()["reply"].lower()
 
         off = client.post("/api/preferences/strong-memory", json={"enabled": False})
         assert off.status_code == 200 and off.json()["strong_memory"] is False
@@ -106,5 +131,8 @@ def test_preferences_and_interests_api() -> None:
         html = client.get("/").text
         assert "quick-prompts" not in html
         assert "Skill Modes" in html
+        assert "Goals" in html
+        assert "Limits" in html
         assert "Mindset" in html
+        assert "Auto-Select: ON" in html
         assert "Strong Memory: ON" in html
