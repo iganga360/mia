@@ -27,17 +27,16 @@
         <span>MIA<span class="brand-dot">.</span></span>
       </a>
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="chat.html">Chat</a>
+        <a href="#chat-section">Chat</a>
+        <a href="#voice-call">Voice Call</a>
         <a href="#reel">Architecture</a>
         <a href="#memory">Memory</a>
         <a href="#skills">Skills</a>
-        <a href="#multilingual">Affect</a>
-        <a href="#compare">Compare</a>
         <a href="#safety">Safety</a>
       </nav>
       <div class="nav-actions">
         <button type="button" class="btn btn-ghost btn-sm" id="motionBtn">Pause</button>
-        <a href="chat.html" class="btn btn-primary btn-sm">Chat with Mia</a>
+        <a href="chat.html" class="btn btn-primary btn-sm">Full Chat</a>
       </div>
     </div>
   </header>
@@ -55,17 +54,17 @@
           </h1>
           <div class="hero-side">
             <p class="hero-copy">
-              An open-source, local-first developmental AI agent. Start unlimited text &amp; voice chat with zero login, watch Mia learn your interests &amp; skills, and control Android / Desktop / IoT — always under your approval.
+              Talk to Mia right here — unlimited text chat and hands-free voice calling with zero login. She remembers what you like, speaks like a real friend, and connects to Android, Desktop &amp; IoT under your approval.
             </p>
             <div class="hero-cta">
-              <a href="chat.html" class="btn btn-primary">Start Free Chat</a>
-              <a href="chat.html#call" class="btn btn-ghost">Voice Call</a>
+              <a href="#chat-section" class="btn btn-primary">Chat Now</a>
+              <a href="#voice-call" class="btn btn-ghost">Voice Call</a>
               <a href="https://github.com/iganga360/mia/releases/tag/v1.1.0" class="btn btn-ghost" target="_blank" rel="noopener">Android APK v1.1</a>
             </div>
           </div>
         </div>
         <div class="hero-meta">
-          <span>Unlimited Guest Chat · Voice &amp; Call · CoALA Memory · 14 Auto-Skills · MIT</span>
+          <span>Unlimited Guest Chat · Live Voice Call · Core Memory · 14 Auto-Skills · MIT</span>
           <span>v1.1.0 — Local-First</span>
         </div>
       </div>
@@ -91,34 +90,149 @@
       </div>
     </div>
 
-    <!-- GUEST CHAT & VOICE ENTRY BAND -->
-    <section class="section chat-entry-section" id="chat-section" aria-labelledby="chatEntryTitle">
-      <div class="wrap chat-entry-grid reveal">
-        <div>
-          <p class="eyebrow">00 / Open Conversation · No Login Required</p>
-          <h2 id="chatEntryTitle" class="section-title">Chat, speak, or call Mia <em>instantly</em>.</h2>
-          <p class="section-note" style="margin-top: 1rem;">
-            Just like guest mode — unlimited text chat, voice dictation, and hands-free voice calls with zero sign-up. Every message updates Mia’s core memory and ranked interest graph privately on your device. Photo, video, and file upload are marked <strong>updating soon</strong>.
+    <!-- 00A / LIVE INTERACTIVE CHAT SECTION -->
+    <section class="section live-chat-section" id="chat-section" aria-labelledby="chatEntryTitle">
+      <div class="wrap live-chat-grid">
+        <div class="lc-info reveal">
+          <p class="eyebrow">00 / Live Chat · Unlimited · No Login</p>
+          <h2 id="chatEntryTitle" class="section-title">Chat with Mia <em>right here</em>.</h2>
+          <p class="section-note" style="margin-top: 0.9rem;">
+            Type anything or tap the mic — Mia replies naturally and remembers your name, city, and interests locally in your browser (synced with the full Chat studio). Photo, video &amp; file upload are marked <strong>updating soon</strong> inside <strong>+</strong>.
           </p>
+
+          <div class="lc-memory-card" aria-label="Live core memory and interest graph">
+            <div class="lc-mem-head">
+              <strong>Core Memory</strong>
+              <span class="mono" id="lcFactCount">0 saved</span>
+            </div>
+            <div class="lc-fact-list" id="lcFacts"></div>
+            <div class="lc-mem-head" style="margin-top: 0.85rem;">
+              <strong>Interest Graph</strong>
+              <span class="mono">AUTO</span>
+            </div>
+            <div class="lc-interests" id="lcInterests"></div>
+          </div>
+
           <div class="poster-links">
             <a href="chat.html" class="btn btn-primary">Open Full Chat</a>
-            <a href="chat.html#call" class="btn btn-ghost">Start Live Call</a>
+            <a href="#voice-call" class="btn btn-ghost">Voice Call ↓</a>
           </div>
         </div>
-        <a href="chat.html" class="chat-preview-card" aria-label="Open Mia interactive chat page">
-          <div class="cp-top">
+
+        <div class="live-chat-card reveal" aria-label="Interactive guest chat with Mia">
+          <div class="lc-top">
             <span class="cp-dot" aria-hidden="true"></span>
-            <span>Guest Session · Unlimited · Core Memory Active</span>
-            <span class="mono">AUTO</span>
+            <strong>Mia</strong>
+            <span class="lc-status">Guest · Unlimited</span>
+            <a href="chat.html" class="lc-expand" title="Open full screen chat studio">Full screen ↗</a>
           </div>
-          <div class="cp-msg user">“I love robotics and building Android apps!”</div>
-          <div class="cp-msg mia">Oh nice — robotics and Android? What a combo. I’ll keep that in mind whenever we brainstorm or build together.</div>
-          <div class="cp-bar">
-            <span class="cp-plus">+</span>
-            <span class="cp-placeholder">Message Mia, tap mic, or call…</span>
-            <span class="cp-send">Open →</span>
+
+          <div class="lc-feed" id="lcFeed" role="log" aria-live="polite" aria-label="Conversation messages">
+            <div class="lc-msg mia">
+              <div class="lc-bubble">Hey! I'm Mia. Tell me your name, what you're into, or just ask anything — no login needed.</div>
+              <div class="lc-msg-meta"><span>en · Chat</span></div>
+            </div>
           </div>
-        </a>
+
+          <div class="lc-starters" aria-label="Quick message ideas">
+            <button type="button" class="lc-starter" data-msg="Hey Mia! My name is Ganga, I live in Bengaluru, and I love robotics and Android coding.">Introduce myself</button>
+            <button type="button" class="lc-starter" data-msg="Are you an AI?">Are you an AI?</button>
+            <button type="button" class="lc-starter" data-msg="Check my battery">Check battery</button>
+            <button type="button" class="lc-starter" data-msg="Give me a viral Instagram reel hook">Reel idea</button>
+          </div>
+
+          <form class="lc-composer" id="lcForm">
+            <div class="lc-plus-anchor">
+              <button
+                id="lcPlusBtn"
+                type="button"
+                class="lc-icon-btn"
+                aria-label="Open attachments and actions menu"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                commandfor="lcPlusMenu"
+                command="toggle-popover"
+              >+</button>
+              <div id="lcPlusMenu" popover="auto" class="lc-popover">
+                <div class="lc-menu-label">Guest Uploads</div>
+                <button type="button" data-soon="photo"><span>🖼️ Photo Analysis</span><span class="lc-soon">Soon</span></button>
+                <button type="button" data-soon="video"><span>🎬 Video Analysis</span><span class="lc-soon">Soon</span></button>
+                <button type="button" data-soon="file"><span>📎 Upload File &amp; Ask</span><span class="lc-soon">Soon</span></button>
+                <hr />
+                <button type="button" data-lc-action="call"><span>📞 Start Voice Call</span></button>
+                <button type="button" data-lc-action="sleep"><span>🌙 Run Sleep Cycle</span></button>
+              </div>
+            </div>
+            <input id="lcInput" type="text" placeholder="Message Mia…" aria-label="Message Mia" autocomplete="off" />
+            <button type="button" id="lcMicBtn" class="lc-icon-btn" aria-label="Voice dictation" title="Speak message">🎤</button>
+            <button type="button" id="lcJumpCallBtn" class="lc-icon-btn lc-call-shortcut" aria-label="Start live voice call" title="Start voice call">📞</button>
+            <button type="submit" class="lc-send-btn">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 00B / DEDICATED LIVE VOICE CALL SECTION -->
+    <section class="section voice-call-section" id="voice-call" aria-labelledby="voiceCallTitle">
+      <div class="wrap vc-grid">
+        <div class="vc-copy reveal">
+          <p class="eyebrow vc-eyebrow">00B / Live Voice Call · Hands-Free</p>
+          <h2 id="voiceCallTitle" class="vc-title">Call Mia like a <em>real friend</em>.</h2>
+          <p class="vc-sub">
+            Switch from typing to natural hands-free voice anytime. Pick your language, hit <strong>Start Voice Call</strong>, and talk — Mia listens through your browser microphone, replies out loud, and shares the same memory with the chat above.
+          </p>
+          <div class="vc-chips" aria-label="Supported voice languages">
+            <span>English</span><span>ಕನ್ನಡ</span><span>हिन्दी</span><span>தமிழ்</span><span>తెలుగు</span><span>Español</span><span>Français</span><span>日本語</span>
+          </div>
+          <div class="poster-links">
+            <a href="chat.html#call" class="btn vc-outline-btn">Open Full Call Studio ↗</a>
+          </div>
+        </div>
+
+        <div class="vc-console reveal" aria-label="Voice call controls">
+          <div class="vc-console-head">
+            <span class="mono" id="vcTimer">00:00</span>
+            <span class="vc-status-pill" id="vcStatus">Ready to call</span>
+          </div>
+
+          <div class="vc-stage">
+            <div class="vc-orb" id="vcOrb" aria-hidden="true">
+              <img src="assets/mia-icon.png" alt="" width="78" height="78" />
+            </div>
+            <div class="vc-waves" id="vcWaves" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <p class="vc-caption" id="vcCaption" aria-live="polite">
+            Tap <strong>Start Voice Call</strong> to talk hands-free with zero login.
+          </p>
+
+          <label class="vc-lang-row">
+            <span>Voice language</span>
+            <select id="vcLangSelect" aria-label="Voice call language">
+              <option value="en-IN">English (IN)</option>
+              <option value="en-US">English (US)</option>
+              <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
+              <option value="hi-IN">हिन्दी (Hindi)</option>
+              <option value="ta-IN">தமிழ் (Tamil)</option>
+              <option value="te-IN">తెలుగు (Telugu)</option>
+              <option value="ml-IN">മലയാളം (Malayalam)</option>
+              <option value="bn-IN">বাংলা (Bengali)</option>
+              <option value="es-ES">Español</option>
+              <option value="fr-FR">Français</option>
+              <option value="ja-JP">日本語</option>
+            </select>
+          </label>
+
+          <div class="vc-controls">
+            <button type="button" class="vc-start-btn" id="vcStartBtn">📞 Start Voice Call</button>
+            <button type="button" class="vc-ctrl-btn" id="vcMuteBtn" hidden>Mute Mic</button>
+            <button type="button" class="vc-ctrl-btn" id="vcTalkBtn" hidden>Talk Now</button>
+            <button type="button" class="vc-end-btn" id="vcEndBtn" hidden>End Call</button>
+          </div>
+          <p class="vc-footnote">Runs locally in Chrome/Edge via browser SpeechRecognition + SpeechSynthesis.</p>
+        </div>
       </div>
     </section>
 
@@ -474,6 +588,24 @@ mia serve   # Web Command Center HUD</code></pre>
     </div>
   </dialog>
 
+  <!-- Updating Soon Dialog for Photo/Video/File -->
+  <dialog id="landingSoonDialog" closedby="any" aria-labelledby="landingSoonTitle">
+    <div class="modal-body">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Guest Mode Notice</p>
+          <h2 id="landingSoonTitle">Updating Soon</h2>
+        </div>
+        <form method="dialog"><button type="submit" class="btn btn-ghost btn-sm" autofocus>Got it</button></form>
+      </div>
+      <p id="landingSoonDesc" style="color: var(--muted); margin: 0 0 1rem;"></p>
+      <p style="margin: 0; padding: 0.75rem 0.9rem; border-radius: 12px; background: var(--bg-elev); font-size: 0.88rem;">
+        Text chat, voice dictation, hands-free voice calls, and local core memory work unlimited right now with zero login.
+      </p>
+    </div>
+  </dialog>
+
   <script src="app.js" defer></script>
+  <script src="landing-live.js" defer></script>
 </body>
 </html>
