@@ -100,16 +100,19 @@ body {
 .subtitle { margin: 0.1rem 0 0; font-size: 0.8rem; color: var(--muted); }
 
 .orb {
-  inline-size: 40px;
-  block-size: 40px;
+  display: block;
+  inline-size: 42px;
+  block-size: 42px;
+  object-fit: cover;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff, var(--cyan) 35%, var(--violet) 75%, transparent 100%);
+  border: 1px solid rgba(34, 211, 238, 0.45);
   box-shadow: 0 0 22px rgba(34, 211, 238, 0.45);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 .orb.killed {
-  background: radial-gradient(circle at 35% 35%, #fecaca, var(--danger) 55%, transparent 100%);
-  box-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+  border-color: var(--danger);
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.65);
+  filter: grayscale(0.5);
 }
 
 .topbar-actions {

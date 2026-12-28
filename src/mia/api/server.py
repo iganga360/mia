@@ -14,9 +14,11 @@ from pydantic import BaseModel, Field
 
 from mia.cognition.engine import MiaBrain
 from mia.config import MiaSettings
+from mia.devices.companion import AndroidCompanionHub
 from mia.models import ActionRequest, RiskTier
 
 STATIC_DIR = Path(__file__).parent / "static"
+ASSETS_DIR = Path(__file__).resolve().parents[3] / "assets"
 
 
 class ChatPayload(BaseModel):
@@ -45,15 +47,18 @@ class DeviceActionPayload(BaseModel):
 def create_app(settings: MiaSettings | None = None) -> FastAPI:
     cfg = settings or MiaSettings()
     brain = MiaBrain(cfg)
+    companion_hub = AndroidCompanionHub()
+    brain.registry.register(companion_hub)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
         yield
         brain.close()
 
-    app = FastAPI(title="Mia Developmental AI Agent", version="1.0.0", lifespan=lifespan)
+    app = FastAPI(title="Mia Developmental AI Agent", version="1.1.0", lifespan=lifespan)
     app.state.brain = brain
     app.state.settings = cfg
+    app.state.companion_hub = companion_hub
 
     def verify_token(authorization: str | None = Header(default=None)) -> None:
         if not cfg.bridge_token:
@@ -64,18 +69,27 @@ def create_app(settings: MiaSettings | None = None) -> FastAPI:
 
     if STATIC_DIR.exists():
         app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+    if ASSETS_DIR.exists():
+        app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
 
     @app.get("/")
     async def index() -> FileResponse:
         return FileResponse(STATIC_DIR / "index.html")
 
     @app.get("/api/health")
-    async def health() -> dict[str, str]:
-        return {"status": "ok", "agent": cfg.name, "version": "1.0.0"}
+    async def health() -> dict[str, Any]:
+        return {
+            "status": "ok",
+            "agent": cfg.name,
+            "version": "1.1.0",
+            "connected_companions": companion_hub.connected_ids(),
+        }
 
     @app.get("/api/status", dependencies=[Depends(verify_token)])
     async def status() -> dict[str, Any]:
-        return brain.status()
+        payload = brain.status()
+        payload["connected_companions"] = companion_hub.connected_ids()
+        return payload
 
     @app.post("/api/chat", dependencies=[Depends(verify_token)])
     async def chat(payload: ChatPayload) -> dict[str, Any]:
@@ -175,6 +189,14 @@ def create_app(settings: MiaSettings | None = None) -> FastAPI:
     async def audit(limit: int = 50) -> dict[str, Any]:
         return {"events": brain.store.list_audit(limit=min(limit, 200))}
 
+    def _status_payload() -> dict[str, Any]:
+        payload = brain.status()
+        payload["connected_companions"] = companion_hub.connected_ids()
+        payload["pending_confirmations"] = [
+            t.model_dump(mode="json") for t in brain.store.list_confirmations("pending")
+        ]
+        return payload
+
     @app.websocket("/ws")
     async def websocket_bridge(ws: WebSocket) -> None:
         if cfg.bridge_token:
@@ -183,30 +205,65 @@ def create_app(settings: MiaSettings | None = None) -> FastAPI:
                 await ws.close(code=1008)
                 return
         await ws.accept()
-        await ws.send_json({"type": "welcome", "status": brain.status()})
+        registered_id: str | None = None
+        await ws.send_json({"type": "welcome", "status": _status_payload()})
         try:
             while True:
                 data = await ws.receive_json()
                 kind = data.get("type", "chat")
-                if kind == "chat":
-                    resp = await brain.process(str(data.get("message", "")))
-                    await ws.send_json({"type": "chat_response", "data": resp.model_dump(mode="json")})
+                if kind == "register":
+                    registered_id = str(data.get("device_id") or "android-companion")
+                    dev_name = str(data.get("device_name") or "Mia Android Companion")
+                    companion_hub.register(registered_id, dev_name, ws, dict(data.get("state") or {}))
+                    await ws.send_json({"type": "registered", "device_id": registered_id, "status": _status_payload()})
+                elif kind == "action_result":
+                    req_id = str(data.get("request_id", ""))
+                    companion_hub.resolve_result(req_id, data)
+                elif kind == "chat":
+                    msg_text = str(data.get("message", "")).strip()
+                    if msg_text:
+                        resp = await brain.process(msg_text)
+                        await ws.send_json({"type": "chat_response", "data": resp.model_dump(mode="json"), "status": _status_payload()})
+                elif kind == "sleep":
+                    report = brain.sleep()
+                    await ws.send_json({"type": "sleep_report", "data": report.model_dump(mode="json"), "status": _status_payload()})
+                elif kind == "confirm":
+                    ticket_id = str(data.get("confirmation_id", ""))
+                    approved = bool(data.get("approved", False))
+                    res = await brain.resolve_confirmation(ticket_id, approved=approved)
+                    await ws.send_json({"type": "confirmation_update", "data": res, "status": _status_payload()})
+                elif kind == "teach_skill":
+                    skill = brain.teach_skill(
+                        name=str(data.get("name", "custom_skill")),
+                        trigger_phrases=list(data.get("trigger_phrases") or []),
+                        steps=list(data.get("steps") or []),
+                    )
+                    await ws.send_json({"type": "skill_taught", "data": skill.model_dump(mode="json"), "status": _status_payload()})
                 elif kind == "ping":
                     await ws.send_json({"type": "pong", "safety": brain.safety.status()})
                 elif kind == "status":
-                    await ws.send_json({"type": "status", "data": brain.status()})
+                    await ws.send_json({"type": "status", "data": _status_payload()})
                 elif kind == "kill":
                     brain.safety.activate_kill_switch("Activated from connected device")
-                    await ws.send_json({"type": "safety", "data": brain.safety.status()})
+                    await ws.send_json({"type": "safety", "data": brain.safety.status(), "status": _status_payload()})
+                elif kind == "resume":
+                    brain.safety.deactivate_kill_switch("Resumed from connected device")
+                    await ws.send_json({"type": "safety", "data": brain.safety.status(), "status": _status_payload()})
                 elif kind == "telemetry":
+                    dev_id = str(data.get("device_id") or registered_id or "android")
+                    payload = dict(data.get("payload") or {})
+                    companion_hub.update_telemetry(dev_id, payload)
                     brain.memory.working.push(
                         role="device",
-                        content=f"Telemetry from {data.get('device_id', 'android')}: {data.get('payload', {})}",
+                        content=f"Telemetry from {dev_id}: {payload}",
                         salience=0.45,
                     )
                     await ws.send_json({"type": "ack", "ok": True})
         except WebSocketDisconnect:
-            return
+            pass
+        finally:
+            if registered_id:
+                companion_hub.unregister(registered_id, ws)
 
     return app
 
