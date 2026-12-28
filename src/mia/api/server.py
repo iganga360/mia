@@ -189,6 +189,64 @@ def create_app(settings: MiaSettings | None = None) -> FastAPI:
     async def audit(limit: int = 50) -> dict[str, Any]:
         return {"events": brain.store.list_audit(limit=min(limit, 200))}
 
+    @app.get("/api/preferences", dependencies=[Depends(verify_token)])
+    async def preferences() -> dict[str, Any]:
+        return brain.preferences()
+
+    @app.post("/api/preferences/strong-memory", dependencies=[Depends(verify_token)])
+    async def set_strong_memory(payload: dict[str, Any]) -> dict[str, Any]:
+        enabled = bool(payload.get("enabled", True))
+        return {"strong_memory": brain.set_strong_memory(enabled)}
+
+    @app.post("/api/preferences/auto-select", dependencies=[Depends(verify_token)])
+    async def set_auto_select(payload: dict[str, Any]) -> dict[str, Any]:
+        enabled = bool(payload.get("enabled", True))
+        return {"auto_select": brain.skill_catalog.set_auto_select(enabled)}
+
+    @app.get("/api/capabilities", dependencies=[Depends(verify_token)])
+    async def capabilities() -> dict[str, Any]:
+        return brain.capabilities()
+
+    @app.get("/api/goals", dependencies=[Depends(verify_token)])
+    async def list_goals() -> dict[str, Any]:
+        return {"goals": brain.goals.list_goals()}
+
+    @app.post("/api/goals", dependencies=[Depends(verify_token)])
+    async def create_goal(payload: dict[str, Any]) -> dict[str, Any]:
+        title = str(payload.get("title", "")).strip()
+        steps = [str(s) for s in (payload.get("steps") or []) if str(s).strip()]
+        if not title:
+            raise HTTPException(status_code=400, detail="Goal title is required.")
+        auto = [c.id for c in brain.skill_catalog.auto_select(title + " " + " ".join(steps))]
+        return brain.goals.create_goal(title, steps or [title], auto_skills=auto)
+
+    @app.post("/api/goals/{goal_id}/steps/{step_idx}", dependencies=[Depends(verify_token)])
+    async def update_goal_step(goal_id: str, step_idx: int, payload: dict[str, Any]) -> dict[str, Any]:
+        status_val = str(payload.get("status", "done"))
+        try:
+            updated = brain.goals.update_step(goal_id, step_idx, status_val)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        if updated is None:
+            raise HTTPException(status_code=404, detail="Goal or step not found.")
+        return updated
+
+    @app.post("/api/preferences/skills/{skill_id}", dependencies=[Depends(verify_token)])
+    async def toggle_skill(skill_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        enabled = bool(payload.get("enabled", True))
+        updated = brain.skill_catalog.set_enabled(skill_id, enabled)
+        if updated is None:
+            raise HTTPException(status_code=404, detail=f"Unknown skill category: {skill_id}")
+        return updated
+
+    @app.get("/api/interests", dependencies=[Depends(verify_token)])
+    async def interests() -> dict[str, Any]:
+        return brain.interests.snapshot()
+
+    @app.post("/api/interests/reset", dependencies=[Depends(verify_token)])
+    async def reset_interests() -> dict[str, Any]:
+        return brain.interests.reset()
+
     def _status_payload() -> dict[str, Any]:
         payload = brain.status()
         payload["connected_companions"] = companion_hub.connected_ids()

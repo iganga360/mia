@@ -202,11 +202,7 @@ class DecisionPlanner:
 
         # 3. Low-confidence actionable request -> Vygotsky ZPD Scaffolding!
         if parsed.confidence < self.scaffold_threshold or parsed.intent == "unknown_workflow":
-            prompt = (
-                "I'm still learning that workflow (ZPD scaffolding). "
-                "Please teach me the exact steps using `mia teach` or tell me which device and actions to chain, "
-                "and I will remember and reuse it safely!"
-            )
+            prompt = "Don't know that one yet — show me the steps and I'll remember it?"
             return Plan(
                 mode="scaffold",
                 confidence=parsed.confidence,

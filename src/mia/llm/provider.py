@@ -21,31 +21,83 @@ class LLMProvider(ABC):
 
 
 class LocalSymbolicProvider(LLMProvider):
-    """Zero-key offline developmental response generator."""
+    """Zero-key offline human-style short-chat response generator."""
 
     name = "local"
 
+    @staticmethod
+    def _pick(options: list[str], seed_text: str) -> str:
+        idx = sum(ord(c) for c in seed_text) % len(options)
+        return options[idx]
+
+    @staticmethod
+    def _extract_user_name(facts: list[str]) -> str | None:
+        for f in facts:
+            low = f.lower()
+            if low.startswith("user name "):
+                return f[10:].strip().split()[0]
+        return None
+
     async def generate(self, system_prompt: str, user_prompt: str, context: dict[str, Any] | None = None) -> str:
         ctx = context or {}
-        stage_name = ctx.get("stage_name", "Newborn")
         mood = ctx.get("mood_label", "calm")
         facts = ctx.get("recalled_facts", [])
         prefix = ctx.get("tone_prefix", "")
-        greeting = ctx.get("greeting", "")
-        if ctx.get("intent") == "greeting":
-            fact_tail = f" I remember: {facts[0]}." if facts else " Tell me your name or preferred language so I can learn about you."
-            return f"{prefix}{greeting} (Stage: {stage_name}, mood: {mood}).{fact_tail}"
-        if facts:
-            return (
-                f"{prefix}I noted your message ({mood} mood, {stage_name}). "
-                f"Relevant memory: {'; '.join(facts[:2])}. "
-                "How would you like to proceed or teach me next?"
-            )
-        return (
-            f"{prefix}I'm listening and learning from every interaction ({stage_name}, mood: {mood}). "
-            "You can ask me to control Android/smart-home devices, share preferences for me to remember, "
-            "teach me a multi-step skill, or run sleep consolidation to grow my memory."
-        )
+        greeting = ctx.get("greeting", "Hey! What's up?")
+        intent = ctx.get("intent", "conversation")
+        lang = ctx.get("language", "en")
+        stage_name = ctx.get("stage_name", "Newborn")
+        short_stage = stage_name.split("(", 1)[0].strip()
+        user_name = ctx.get("user_name") or self._extract_user_name(facts)
+        name_bit = f" {user_name}" if user_name else ""
+        key = user_prompt.strip().lower()
+
+        if intent == "greeting":
+            if lang != "en":
+                return greeting
+            if user_name:
+                return self._pick(
+                    [f"Hey {user_name}.", f"Yo {user_name}, hey.", f"Hey {user_name}!"],
+                    key,
+                )
+            return self._pick(["Hey.", "Hey!", "Hi."], key)
+
+        if intent == "laugh":
+            return self._pick(["Haha fair 😂", "Lol yeah", "Stoppp 😂", "Real 😅"], key)
+
+        if intent == "thanks":
+            return self._pick([f"Anytime{name_bit}.", "Got you 👍", "No problem.", "Always."], key)
+
+        if intent == "how_are_you":
+            return self._pick([f"Feeling {mood}. You?", f"Good, pretty {mood}. You?", f"{mood.capitalize()} vibes."], key)
+
+        if intent == "goodbye":
+            return self._pick([f"Later{name_bit}.", "See ya.", "Bye!", "Catch you later."], key)
+
+        if intent == "ack":
+            return self._pick(["Cool.", "Got it.", "Bet.", "Alright."], key)
+
+        if intent == "praise":
+            return self._pick(["Appreciate that 🙌", "Glad that worked.", "Thanks!"], key)
+
+        if intent == "who_are_you":
+            return f"I'm Mia (Stage {short_stage})."
+
+        if intent == "vent":
+            lead = prefix or "Ugh, that sucks. "
+            return f"{lead}".strip()
+
+        skill_reply = ctx.get("skill_reply")
+        if skill_reply:
+            return f"{prefix}{skill_reply}"
+
+        if "?" in user_prompt:
+            return self._pick(["Not sure yet.", "Depends — got details?", "Hmm, tell me more."], key)
+
+        if prefix:
+            return prefix.strip()
+
+        return self._pick(["Got it.", "Heard.", "Makes sense.", "Okay."], key)
 
 
 class GeminiProvider(LLMProvider):

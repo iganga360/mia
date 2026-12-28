@@ -71,19 +71,19 @@ LANGUAGE_NAMES: dict[str, str] = {
 }
 
 _GREETINGS = {
-    "en": "Hello! I'm Mia, your developing AI partner.",
-    "kn": "ನಮಸ್ಕಾರ! ನಾನು ಮಿಯಾ, ನಿಮ್ಮ ಜೊತೆಗೆ ಬೆಳೆಯುವ AI ಸಹಾಯಕಿ.",
-    "hi": "नमस्ते! मैं मिया हूँ, आपकी सीखने और बढ़ने वाली AI साथी।",
-    "ta": "வணக்கம்! நான் மியா, உங்களுடன் கற்றுக்கொண்டு வளரும் AI துணை.",
-    "te": "నమస్కారం! నేను మియా, మీతో కలిసి నేర్చుకుని ఎదిగే AI సహాయకురాలిని.",
-    "ml": "നമസ്കാരം! ഞാൻ മിയ, നിങ്ങളോടൊപ്പം പഠിച്ച് വളരുന്ന AI കൂട്ടാളി.",
-    "bn": "নমস্কার! আমি মিয়া, আপনার সাথে শিখে বেড়ে ওঠা AI সঙ্গী।",
-    "es": "¡Hola! Soy Mia, tu compañera de IA en crecimiento.",
-    "fr": "Bonjour ! Je suis Mia, votre partenaire IA évolutive.",
-    "de": "Hallo! Ich bin Mia, deine lernende KI-Partnerin.",
-    "ja": "こんにちは！一緒に学びながら成長するAIパートナー、ミアです。",
-    "zh": "你好！我是 Mia，陪你一起学习和成长的 AI 伙伴。",
-    "ar": "مرحباً! أنا ميا، شريكتك الذكية التي تتعلم وتنمو معك.",
+    "en": "Hey! What's up?",
+    "kn": "ನಮಸ್ಕಾರ! ಹೇಳಿ.",
+    "hi": "नमस्ते! बोलो।",
+    "ta": "வணக்கம்! சொல்லுங்க.",
+    "te": "నమస్కారం! చెప్పండి.",
+    "ml": "നമസ്കാരം! പറയൂ.",
+    "bn": "নমস্কার! বলো।",
+    "es": "¡Hola! ¿Qué tal?",
+    "fr": "Salut ! Ça va ?",
+    "de": "Hey! Alles gut?",
+    "ja": "やあ！どうしたの？",
+    "zh": "嗨！怎么啦？",
+    "ar": "أهلاً! كيف الحال؟",
 }
 
 
@@ -249,11 +249,38 @@ class LanguageEngine:
             entities.update({"device_id": "android-sim", "key": "HOME"})
             return ParsedUtterance(clean, lang, lang_name, "android_key", entities, facts, 0.85)
 
-        if any(w in low for w in ("hi", "hello", "hey", "hola", "bonjour", "hallo", "ನಮಸ್ಕಾರ", "नमस्ते", "வணக்கம்", "నమస్కారం", "你好", "こんにちは", "مرحبا")):
-            return ParsedUtterance(clean, lang, lang_name, "greeting", entities, facts, 0.90)
+        if any(p in low for p in ("who are you", "introduce yourself", "what are you", "what can you do")):
+            return ParsedUtterance(clean, lang, lang_name, "who_are_you", entities, facts, 0.90)
+
+        if any(p in low for p in ("how are you", "how r u", "hru", "how's it going", "hows it going", "whats up", "what's up", "wyd", "hege idira", "kaise ho", "kya haal")):
+            return ParsedUtterance(clean, lang, lang_name, "how_are_you", entities, facts, 0.90)
+
+        if re.search(r"\b(thanks|thank you|tysm|thx|ty|gracias|merci)\b", low) or any(w in clean for w in ("ಧನ್ಯವಾದ", "धन्यवाद")):
+            return ParsedUtterance(clean, lang, lang_name, "thanks", entities, facts, 0.90)
+
+        if re.search(r"\b(bye|cya|see ya|gtg|good night|gn|goodnight|later|take care)\b", low):
+            return ParsedUtterance(clean, lang, lang_name, "goodbye", entities, facts, 0.90)
+
+        if re.search(r"\b(lol|lmao|haha|hehe|rofl)\b", low) or any(e in clean for e in ("😂", "🤣")):
+            return ParsedUtterance(clean, lang, lang_name, "laugh", entities, facts, 0.88)
+
+        if re.search(r"\b(good job|well done|awesome|amazing|nice one|love it|goat|fire)\b", low) or "🔥" in clean:
+            return ParsedUtterance(clean, lang, lang_name, "praise", entities, facts, 0.86)
+
+        if re.search(r"\b(ugh|oof|stressed|frustrated|exhausted|tired|sleepy|sad|bored|annoyed|stuck|rough day|bad day|sucks)\b", low):
+            return ParsedUtterance(clean, lang, lang_name, "vent", entities, facts, 0.84)
 
         if facts:
             return ParsedUtterance(clean, lang, lang_name, "share_fact", entities, facts, 0.88)
+
+        if re.fullmatch(r"(?:ok|okay|kk|k|cool|nice|bet|got it|alright|sure|yup|yep|yeah|haan|accha|sari|👍)[.!]*", low):
+            return ParsedUtterance(clean, lang, lang_name, "ack", entities, facts, 0.88)
+
+        if (
+            re.search(r"\b(hi|hello|hey|yo|sup|gm|good morning|good afternoon|good evening|hola|bonjour|hallo|namaskara|namaste|vanakkam|namaskaram)\b", low)
+            or any(w in clean for w in ("ನಮಸ್ಕಾರ", "नमस्ते", "வணக்கம்", "నమస్కారం", "你好", "こんにちは", "مرحبا"))
+        ):
+            return ParsedUtterance(clean, lang, lang_name, "greeting", entities, facts, 0.90)
 
         # Unknown / complex request -> low confidence triggers ZPD scaffolding if actionable.
         if any(w in low for w in ("configure", "deploy", "automate", "workflow", "routine", "macro", "setup", "schedule")):

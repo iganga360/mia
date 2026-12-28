@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>Chat with Mia — Unlimited Guest Chat, Voice &amp; Live Call</title>
+  <meta name="description" content="Chat unlimited with Mia with no login required. Voice dictation, hands-free live voice calls, Instagram-style interest & core memory learning, 14 auto-selected skill modes, and safe device action cards." />
+  <link rel="icon" href="assets/mia-icon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="chat.css" />
+</head>
+<body>
+  <div class="chat-shell">
+    <!-- TOP BAR -->
+    <header class="chat-topbar">
+      <div class="top-left">
+        <a href="index.html" class="back-link" aria-label="Back to Mia landing page">← Home</a>
+        <a href="index.html" class="brand">
+          <img src="assets/mia-icon.png" alt="Mia lotus logo" width="28" height="28" />
+          <span>MIA<span class="brand-dot">.</span></span>
+        </a>
+        <span class="guest-tag" id="modeBadge">Guest · Unlimited · No login</span>
+      </div>
+
+      <div class="top-right">
+        <button type="button" class="pill-btn" id="autoSelectTopBtn" aria-pressed="true" title="Automatically pick the best skill for every message">
+          Auto: ON
+        </button>
+        <button type="button" class="pill-btn" id="openSkillsBtn" aria-controls="inspectorDrawer" aria-expanded="true">
+          Skills &amp; Actions
+        </button>
+        <button type="button" class="pill-btn" id="openMemoryBtn" aria-controls="inspectorDrawer" aria-expanded="true">
+          Core Memory
+        </button>
+        <button type="button" class="call-btn" id="startCallTopBtn">
+          <span aria-hidden="true">📞</span> Call Mia
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace">
+      <!-- CONVERSATION COLUMN -->
+      <main class="chat-main" aria-label="Conversation with Mia">
+        <div class="stage-strip">
+          <span id="stageStripText">Stage 1 · Newborn · 0 XP</span>
+          <span id="moodStripText">Mood: calm</span>
+          <span id="activeSkillChip" class="skill-chip">Auto-Select Ready</span>
+          <button type="button" class="tiny-btn" id="newChatBtn">New Chat</button>
+        </div>
+
+        <section class="chat-scroll" id="chatFeed" role="log" aria-live="polite" aria-label="Message history">
+          <div class="welcome-card" id="welcomeCard">
+            <img src="assets/mia-icon.png" alt="" width="48" height="48" class="welcome-logo" />
+            <h1>Ask Mia <em>anything</em> — no login needed.</h1>
+            <p class="welcome-sub">
+              Chat unlimited by text, tap the mic for voice input, or hit <strong>Call Mia</strong> for a hands-free voice call. Mia learns what you like, what you know, and your preferred style into private local Core Memory (inspired by interest-graph ranking). File, photo &amp; video analysis are marked <strong>updating soon</strong> inside <strong>+</strong>.
+            </p>
+            <div class="starter-grid">
+              <button type="button" class="starter" data-msg="Hey Mia! My name is Ganga, I live in Bengaluru, and I love robotics and Android coding.">
+                <strong>Introduce yourself</strong>
+                <span>Updates core memory &amp; interest graph</span>
+              </button>
+              <button type="button" class="starter" data-msg="ನಮಸ್ಕಾರ ಮಿಯಾ, ನನಗೆ ಕನ್ನಡ ತುಂಬಾ ಇಷ್ಟ 😊">
+                <strong>Speak in ಕನ್ನಡ</strong>
+                <span>Indic language + PAD mood shift</span>
+              </button>
+              <button type="button" class="starter" data-msg="Check my battery and turn on living room light">
+                <strong>Device &amp; IoT Action</strong>
+                <span>Simulated Android + Matter control</span>
+              </button>
+              <button type="button" class="starter" data-msg="Give me a viral Instagram reel hook idea for AI agents">
+                <strong>Auto-Select Skill</strong>
+                <span>Triggers Social Media mode automatically</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- COMPOSER -->
+        <div class="composer-wrap">
+          <div class="composer-meta">
+            <label class="lang-select-wrap">
+              <span>Language</span>
+              <select id="voiceLangSelect" aria-label="Voice language">
+                <option value="en-IN">English (IN)</option>
+                <option value="en-US">English (US)</option>
+                <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
+                <option value="hi-IN">हिन्दी (Hindi)</option>
+                <option value="ta-IN">தமிழ் (Tamil)</option>
+                <option value="te-IN">తెలుగు (Telugu)</option>
+                <option value="ml-IN">മലയാളം (Malayalam)</option>
+                <option value="bn-IN">বাংলা (Bengali)</option>
+                <option value="es-ES">Español</option>
+                <option value="fr-FR">Français</option>
+                <option value="ja-JP">日本語</option>
+              </select>
+            </label>
+            <label class="tts-toggle">
+              <input type="checkbox" id="autoSpeakCheck" />
+              <span>Speak replies</span>
+            </label>
+            <span class="locked-skill-pill" id="lockedSkillBanner" hidden>
+              <span id="lockedSkillText">Skill locked</span>
+              <button type="button" id="clearLockedSkillBtn" aria-label="Return to auto-select">×</button>
+            </span>
+            <span class="composer-note">Text &amp; voice unlimited · Photo/Video/File updating soon</span>
+          </div>
+
+          <form id="composerForm" class="composer-box">
+            <!-- + POPOVER MENU (Modern Web Guidance declarative commandfor + focusgroup) -->
+            <div class="plus-anchor">
+              <button
+                id="plusTrigger"
+                type="button"
+                class="icon-btn plus-btn"
+                aria-label="Open attachments, skills, and actions menu"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                commandfor="plusMenu"
+                command="toggle-popover"
+              >+</button>
+              <div id="plusMenu" popover="auto" class="plus-popover">
+                <div focusgroup="menu nomemory" aria-labelledby="plusTrigger">
+                  <div class="menu-section-label" aria-hidden="true">Multimodal Uploads (Guest Limit)</div>
+                  <button type="button" data-soon="photo">
+                    <span class="mi-icon" aria-hidden="true">🖼️</span>
+                    <span>Photo Analysis</span>
+                    <span class="soon-badge">Updating soon</span>
+                  </button>
+                  <button type="button" data-soon="video">
+                    <span class="mi-icon" aria-hidden="true">🎬</span>
+                    <span>Video Analysis</span>
+                    <span class="soon-badge">Updating soon</span>
+                  </button>
+                  <button type="button" data-soon="file">
+                    <span class="mi-icon" aria-hidden="true">📎</span>
+                    <span>Upload File &amp; Ask</span>
+                    <span class="soon-badge">Updating soon</span>
+                  </button>
+
+                  <hr aria-hidden="true" />
+                  <div class="menu-section-label" aria-hidden="true">Voice, Skills &amp; Actions</div>
+                  <button type="button" data-menu-action="call">
+                    <span class="mi-icon" aria-hidden="true">📞</span>
+                    <span>Start Live Voice Call</span>
+                  </button>
+                  <button type="button" role="menuitemcheckbox" aria-checked="true" id="menuAutoToggle">
+                    <span>Auto-Select Skills</span>
+                  </button>
+                  <button type="button" data-menu-action="open-skills">
+                    <span class="mi-icon" aria-hidden="true">🧩</span>
+                    <span>All 14 Skills &amp; Actions</span>
+                  </button>
+                  <button type="button" data-menu-action="sleep">
+                    <span class="mi-icon" aria-hidden="true">🌙</span>
+                    <span>Run Sleep Consolidation</span>
+                  </button>
+                  <button type="button" data-menu-action="teach">
+                    <span class="mi-icon" aria-hidden="true">✨</span>
+                    <span>Teach Custom Skill</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <textarea
+              id="messageInput"
+              rows="1"
+              placeholder="Message Mia…"
+              aria-label="Message Mia"
+            ></textarea>
+
+            <button type="button" id="micBtn" class="icon-btn" aria-label="Voice dictation" title="Speak message">🎤</button>
+            <button type="button" id="callComposerBtn" class="icon-btn call-icon-btn" aria-label="Start live voice call" title="Start voice call">📞</button>
+            <button type="submit" id="sendBtn" class="send-btn" aria-label="Send message">Send</button>
+          </form>
+        </div>
+      </main>
+
+      <!-- COLLAPSIBLE RIGHT INSPECTOR: CORE MEMORY / INTEREST GRAPH & SKILLS / ACTIONS -->
+      <aside class="inspector" id="inspectorDrawer" aria-label="Mia Core Memory, Interest Graph, and Skills">
+        <div class="inspector-tabs" role="tablist">
+          <button type="button" class="ins-tab active" role="tab" aria-selected="true" data-ins="memory">Core Memory &amp; Interests</button>
+          <button type="button" class="ins-tab" role="tab" aria-selected="false" data-ins="skills">Skills &amp; Actions</button>
+          <button type="button" class="ins-close" id="closeInspectorBtn" aria-label="Close panel" title="Close panel">×</button>
+        </div>
+
+        <!-- TAB: CORE MEMORY & INSTAGRAM-STYLE INTEREST GRAPH -->
+        <div class="ins-pane" id="paneMemory" role="tabpanel">
+          <div class="ins-card">
+            <div class="ins-head">
+              <h3>Developmental Growth</h3>
+              <button type="button" class="tiny-btn accent-outline" id="sleepBtn">Sleep Consolidate</button>
+            </div>
+            <p class="ins-sub" id="growthSummary">Stage 1 · Newborn · 0 episodes · 0 sleep cycles</p>
+            <progress id="growthBar" max="100" value="0"></progress>
+            <div class="pad-mini" id="padMini">
+              <span>P <strong id="padP">+0.25</strong></span>
+              <span>A <strong id="padA">+0.00</strong></span>
+              <span>D <strong id="padD">+0.25</strong></span>
+              <span>Energy: <strong id="energyLabel">chill</strong></span>
+            </div>
+          </div>
+
+          <div class="ins-card">
+            <div class="ins-head">
+              <h3>Interest Affinity Graph</h3>
+              <span class="mono tiny-note">Recency-decayed</span>
+            </div>
+            <p class="ins-sub">Learns automatically from topics, dwell, 👍/👎 reactions &amp; skill use (80% personalized / 20% discovery).</p>
+            <div id="interestBars" class="interest-bars"></div>
+          </div>
+
+          <div class="ins-card">
+            <div class="ins-head">
+              <h3>Memorized Core Profile</h3>
+              <span class="mono tiny-note" id="factCount">0 facts</span>
+            </div>
+            <div id="profileFacts" class="fact-chips"></div>
+          </div>
+
+          <div class="ins-card">
+            <div class="ins-head">
+              <h3>Collective Trend Counters</h3>
+              <label class="mini-switch">
+                <input type="checkbox" id="optInTrendsCheck" checked />
+                <span>Local preview</span>
+              </label>
+            </div>
+            <p class="ins-sub">Privacy boundary: personal text stays strictly in local Core Memory. Cross-user aggregation stores only anonymous topic counts once connected to a multi-user backend.</p>
+            <div id="trendCounts" class="trend-list mono"></div>
+          </div>
+
+          <div class="ins-card">
+            <div class="ins-head">
+              <h3>Brain Connection</h3>
+            </div>
+            <label class="field-label">
+              <span>Mode</span>
+              <select id="brainModeSelect">
+                <option value="browser">Browser Core Memory (No Login · Unlimited)</option>
+                <option value="server">Self-Hosted Mia FastAPI Server</option>
+              </select>
+            </label>
+            <div id="serverConfigWrap" hidden>
+              <label class="field-label">
+                <span>Server URL</span>
+                <input type="url" id="serverUrlInput" value="http://127.0.0.1:8765" />
+              </label>
+              <label class="field-label">
+                <span>Optional Bearer Token</span>
+                <input type="password" id="serverTokenInput" placeholder="Leave blank if local" />
+              </label>
+            </div>
+            <div class="ins-actions">
+              <button type="button" class="tiny-btn" id="exportMemBtn">Export JSON</button>
+              <button type="button" class="tiny-btn danger-outline" id="resetMemBtn">Reset Memory</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: SKILLS & ACTIONS + AUTO-SELECT -->
+        <div class="ins-pane" id="paneSkills" role="tabpanel" hidden>
+          <div class="ins-card">
+            <div class="ins-head">
+              <h3>Auto-Select Mode</h3>
+              <label class="mini-switch">
+                <input type="checkbox" id="autoSelectSwitch" checked />
+                <span id="autoSelectStateText">ON</span>
+              </label>
+            </div>
+            <p class="ins-sub">When ON, Mia picks the best enabled skill(s) for each message automatically. Click any skill pill to lock it for the next message.</p>
+          </div>
+
+          <div class="ins-card">
+            <div class="ins-head">
+              <h3>Quick Device &amp; Core Actions</h3>
+              <button type="button" class="tiny-btn accent-outline" id="teachSkillPanelBtn">+ Teach Skill</button>
+            </div>
+            <div class="action-grid" id="quickActionsGrid"></div>
+          </div>
+
+          <div class="ins-card">
+            <div class="ins-head">
+              <h3>14 Domain Skill Categories</h3>
+              <span class="mono tiny-note" id="enabledSkillsCount">14/14 ON</span>
+            </div>
+            <div id="skillsCatalogList" class="skills-list"></div>
+          </div>
+
+          <div class="ins-card">
+            <div class="ins-head">
+              <h3>Custom Taught &amp; Crystallized Skills</h3>
+            </div>
+            <div id="customSkillsList" class="fact-chips"></div>
+          </div>
+
+          <div class="ins-card">
+            <div class="ins-head">
+              <h3>Updating Soon &amp; Boundaries</h3>
+            </div>
+            <ul class="limits-mini">
+              <li><strong>Photo &amp; Video Analysis</strong> — multimodal pipeline coming soon (requires backend + login).</li>
+              <li><strong>File Upload &amp; Q&amp;A</strong> — like guest ChatGPT, text/voice is unlimited; file upload unlocks soon.</li>
+              <li><strong>Live Hardware / Bank / Door Unlock</strong> — always requires device bridge + explicit owner confirmation.</li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- LIVE VOICE CALL DIALOG -->
+  <dialog id="callDialog" class="call-dialog" aria-labelledby="callTitle">
+    <div class="call-body">
+      <div class="call-head">
+        <span class="mono" id="callTimer">00:00</span>
+        <h1 id="callTitle">Voice Call with Mia</h1>
+        <span class="call-status" id="callStatus">Connecting…</span>
+      </div>
+      <div class="call-orb-wrap">
+        <div class="call-orb" id="callOrb" aria-hidden="true">
+          <img src="assets/mia-icon.png" alt="" width="76" height="76" />
+        </div>
+      </div>
+      <div class="call-caption" id="callCaption" aria-live="polite">
+        Say anything in English, ಕನ್ನಡ, हिन्दी, தமிழ், or Español…
+      </div>
+      <div class="call-controls">
+        <button type="button" class="pill-btn dark-btn" id="callMuteBtn">Mute Mic</button>
+        <button type="button" class="pill-btn dark-btn" id="callTapSpeakBtn">Talk Now</button>
+        <form method="dialog">
+          <button type="submit" value="end" class="end-call-btn" autofocus>End Call</button>
+        </form>
+      </div>
+      <p class="call-footnote" id="callSupportNote">Uses browser SpeechRecognition + SpeechSynthesis locally with zero login.</p>
+    </div>
+  </dialog>
+
+  <!-- UPDATING SOON (PHOTO / VIDEO / FILE) DIALOG -->
+  <dialog id="soonDialog" class="info-dialog" closedby="any" aria-labelledby="soonTitle">
+    <h1 id="soonTitle">Updating Soon</h1>
+    <p id="soonDesc"></p>
+    <p class="soon-sub">Right now in Guest Mode you can enjoy <strong>unlimited text chat, voice dictation, hands-free voice calls, Core Memory, Interest Graph learning, and all 14 Skills &amp; Actions</strong> without signing in.</p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="ok" class="btn-solid" autofocus>Got it</button>
+    </form>
+  </dialog>
+
+  <!-- TEACH CUSTOM SKILL DIALOG -->
+  <dialog id="teachDialog" class="info-dialog" aria-labelledby="teachTitle">
+    <h1 id="teachTitle">Teach Mia a New Skill</h1>
+    <form method="dialog" class="teach-form">
+      <label class="field-label">
+        <span>Skill Name</span>
+        <input type="text" id="teachName" placeholder="e.g. study_mode" required />
+      </label>
+      <label class="field-label">
+        <span>Trigger Phrase</span>
+        <input type="text" id="teachTrigger" placeholder="e.g. start study mode" required />
+      </label>
+      <label class="field-label">
+        <span>Target Device</span>
+        <select id="teachDevice">
+          <option value="home-sim">Smart Home (home-sim)</option>
+          <option value="android-sim">Android Phone (android-sim)</option>
+          <option value="desktop-sim">Workstation (desktop-sim)</option>
+        </select>
+      </label>
+      <label class="field-label">
+        <span>Action Summary</span>
+        <input type="text" id="teachAction" placeholder="e.g. Turn living room light ON, volume 20%" required />
+      </label>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="tiny-btn" formnovalidate autofocus>Cancel</button>
+        <button type="submit" value="save" class="btn-solid">Save Skill</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="chat.js" defer></script>
+</body>
+</html>

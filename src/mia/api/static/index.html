@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="dark light" />
   <title>Mia — Developmental AI Command Center</title>
+  <link rel="icon" type="image/png" href="/assets/mia-icon.png" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -21,6 +22,8 @@
         <span class="pill" id="stageBadge">Stage 1 · Newborn</span>
         <span class="pill mood-pill" id="moodBadge">Mood: calm</span>
         <span class="pill provider-pill" id="providerBadge">Brain: local</span>
+        <button type="button" class="btn secondary" id="autoSelectBtn" aria-pressed="true">Auto-Select: ON</button>
+        <button type="button" class="btn secondary" id="strongMemBtn" aria-pressed="true">Strong Memory: ON</button>
         <button type="button" class="btn secondary" id="sleepBtn">Sleep Consolidate</button>
         <button type="button" class="btn secondary" id="teachOpenBtn">Teach Skill</button>
         <button type="button" class="btn danger" id="killBtn">Kill Switch</button>
@@ -30,8 +33,8 @@
     <main class="hud-grid">
       <section class="panel chat-panel" aria-labelledby="chatHeading">
         <div class="panel-head">
-          <h2 id="chatHeading">Live Dialogue &amp; Thought Trace</h2>
-          <span class="hint" id="langHint">25+ languages · Indic ready</span>
+          <h2 id="chatHeading">Live Dialogue</h2>
+          <span class="hint" id="langHint">Clean &amp; simple</span>
         </div>
         <div class="chat-feed" id="chatFeed" role="log" aria-live="polite"></div>
         <form class="chat-form" id="chatForm">
@@ -39,20 +42,12 @@
             type="text"
             id="chatInput"
             name="message"
-            placeholder="Talk in English, ಕನ್ನಡ, हिन्दी, Español... or command a device"
+            placeholder="Message Mia..."
             autocomplete="off"
             required
           />
           <button type="submit" class="btn primary">Send</button>
         </form>
-        <div class="quick-prompts">
-          <button type="button" class="chip" data-msg="Hello Mia! My name is Ganga.">Introduce</button>
-          <button type="button" class="chip" data-msg="ನಮಸ್ಕಾರ ಮಿಯಾ, ನನಗೆ ಕನ್ನಡ ಇಷ್ಟ">Kannada Greeting</button>
-          <button type="button" class="chip" data-msg="Check my battery">Phone Battery</button>
-          <button type="button" class="chip" data-msg="Turn on living room light">Living Room Light</button>
-          <button type="button" class="chip" data-msg="Unlock front door">Test Safety Gate</button>
-          <button type="button" class="chip" data-msg="What do you remember?">Recall Memory</button>
-        </div>
       </section>
 
       <section class="panel growth-panel" aria-labelledby="growthHeading">
@@ -85,14 +80,18 @@
 
       <section class="panel memory-panel" aria-labelledby="memoryHeading">
         <div class="panel-head">
-          <h2 id="memoryHeading">CoALA 4-Tier Memory &amp; Safety</h2>
+          <h2 id="memoryHeading">Skills, Goals, Mindset &amp; Limits</h2>
           <span class="hint" id="safetyState">Safety Armed</span>
         </div>
         <div class="tabs" role="tablist">
-          <button type="button" class="tab active" data-tab="facts">Semantic Facts</button>
-          <button type="button" class="tab" data-tab="skills">Skills</button>
-          <button type="button" class="tab" data-tab="confirm">Confirmations</button>
-          <button type="button" class="tab" data-tab="audit">Audit Log</button>
+          <button type="button" class="tab active" data-tab="skill_cats">Skill Modes</button>
+          <button type="button" class="tab" data-tab="goals">Goals</button>
+          <button type="button" class="tab" data-tab="mindset">Mindset</button>
+          <button type="button" class="tab" data-tab="limits">Limits</button>
+          <button type="button" class="tab" data-tab="facts">Facts</button>
+          <button type="button" class="tab" data-tab="skills">Taught</button>
+          <button type="button" class="tab" data-tab="confirm">Safety</button>
+          <button type="button" class="tab" data-tab="audit">Audit</button>
         </div>
         <div class="tab-body" id="memoryBody"></div>
       </section>

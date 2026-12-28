@@ -128,6 +128,8 @@ Open [`android/`](android/) in Android Studio (Kotlin + Jetpack Compose + Materi
 ## Documentation
 
 - [`docs/RESEARCH.md`](docs/RESEARCH.md) — Comparison vs Alexa+, Siri AI, Gemini, NVIDIA NeMo/AI-Q, J.A.R.V.I.S./E.D.I.T.H., and academic papers (CoALA, Zep, Mem0, Letta, Voyager, XSkill, Piaget, Vygotsky, PAD, MCP).
+- [`docs/HUMAN_CHAT_STYLE.md`](docs/HUMAN_CHAT_STYLE.md) — Natural short human texting style, social-media cues, and merged chat+agent loop.
+- [`docs/wiki/Home.md`](docs/wiki/Home.md) — Ready-to-publish GitHub Wiki pages (Getting Started, Natural Chat, Android APK Guide, Architecture, Stages, Safety & Rulesets).
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Full system architecture diagram and module guide.
 - [`docs/DEVELOPMENTAL_STAGES.md`](docs/DEVELOPMENTAL_STAGES.md) — 9-month prenatal blueprint and Stage 0→4 promotion gates.
 - [`docs/ALGORITHMS.md`](docs/ALGORITHMS.md) — Mathematical formulas for Ebbinghaus decay, bi-temporal triples, PAD dynamics, utility+curiosity scoring, and skill crystallization.
