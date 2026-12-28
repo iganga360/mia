@@ -34,6 +34,7 @@ jobs:
         run: |
           node --check src/mia/api/static/app.js
           node --check site/app.js
+          node --check site/chat.js
 
   android:
     runs-on: ubuntu-latest
@@ -50,10 +51,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.8"
-      - name: Test & build Android debug APK
+      - name: Test & build Android debug and release APKs
         working-directory: android
-        run: gradle --no-daemon testDebugUnitTest assembleDebug
+        run: gradle --no-daemon testDebugUnitTest assembleDebug assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: MiaCompanion-v1.1.0-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MiaCompanion-v1.1.0-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
