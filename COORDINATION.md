@@ -13,11 +13,12 @@ This file records ownership boundaries and active milestones so multiple agents 
 
 | Directory | Current Status | Notes |
 | --- | --- | --- |
-| `src/mia/` | Stable (`v1.1.0`) | Core cognitive engine, CoALA memory, safety gate, live `AndroidCompanionHub`, MCP server, CLI |
-| `android/` | Stable (`v1.1.0`) | Kotlin + Jetpack Compose companion APK (`com.iganga360.mia`, API 26–35) |
-| `tests/` | Stable (`13/13` passing) | Unit, E2E, FastAPI/WS, MCP, and companion hub coverage |
+| `src/mia/` | PR Open (`feat/v1.2.0-universal-devices`) | Universal companion hub (Android/iOS/PWA/Desktop/IoT/TV/Wearable), cross-platform `DesktopDriver`, expanded `HomeAssistantDriver`, remote MCP HTTP (`/api/mcp`), installable PWA HUD, CLI `doctor`/`pair`/`export`/`import`, `mia-agent` v1.2.0 |
+| `android/` | Stable (`v1.1.0`) | Kotlin + Jetpack Compose companion APK (`com.iganga360.mia`, API 26–35) — untouched on `feat/v1.2.0-universal-devices` |
+| `tests/` | PR Open (`21/21` passing) | Unit, E2E, FastAPI/WS, MCP (stdio + HTTP), PWA, universal companion broadcast, and backup/restore coverage |
 | `assets/` | Shared Brand Kit | Exported Canva banner, showcase, logo, icon, and A3 poster (PNG + PDF) |
-| `site/` | Active (`feat/motion-landing-page`) | Motion-driven static landing page deployed to GitHub Pages via `.github/workflows/pages.yml` |
+| `site/` | Active (`origin/main`) | Motion-driven static landing page deployed to GitHub Pages via `.github/workflows/pages.yml` — untouched on `feat/v1.2.0-universal-devices` |
+| Packaging & Governance | PR Open (`feat/v1.2.0-universal-devices`) | SPDX `pyproject.toml`, `Dockerfile`, `docker-compose.yml`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.github/dependabot.yml`, issue/PR templates, `.github/workflows/release.yml`, `docs/UNIVERSAL_DEVICES.md` |
 
 ## Branching Protocol
 

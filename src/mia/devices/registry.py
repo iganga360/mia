@@ -48,6 +48,19 @@ class DeviceRegistry:
                 break
         return best
 
+    def preferred_device(self, kind: str, fallback_id: str, required_action: str | None = None) -> str:
+        """Prefer an online real device of the given kind over simulator fallback."""
+        devices = self.list_devices()
+        for dev in devices:
+            if not dev.online or dev.driver == "simulator":
+                continue
+            if dev.kind != kind:
+                continue
+            if required_action and not any(c.name == required_action for c in dev.capabilities):
+                continue
+            return dev.id
+        return fallback_id
+
     async def execute(self, request: ActionRequest) -> ActionResult:
         found = self.find_device(request.device_id)
         if found is None:

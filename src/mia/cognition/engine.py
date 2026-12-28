@@ -50,14 +50,15 @@ class MiaBrain:
         self.stages = StageEngine(self.store)
         self.emotion = EmotionEngine(self.store)
         self.language = LanguageEngine()
+        self.safety = SafetyPolicyGate(self.store, self.settings)
+        self.registry = registry or DeviceRegistry.from_settings(self.settings)
         self.planner = DecisionPlanner(
             self.memory,
             scaffold_threshold=self.settings.scaffold_confidence_threshold,
+            device_resolver=self.registry.preferred_device,
         )
         self.reflector = ReflectionEngine()
         self.consolidator = SleepConsolidator(self.memory, self.stages)
-        self.safety = SafetyPolicyGate(self.store, self.settings)
-        self.registry = registry or DeviceRegistry.from_settings(self.settings)
         self.llm = llm or build_provider(self.settings)
 
     def close(self) -> None:
@@ -80,6 +81,51 @@ class MiaBrain:
 
     def sleep(self) -> ConsolidationReport:
         return self.consolidator.consolidate()
+
+    def export_backup(self, *, episode_limit: int = 500) -> dict[str, Any]:
+        """Export portable local-first backup of Mia's memories, skills, and growth state."""
+        from mia import __version__
+        from mia.models import utc_now
+
+        return {
+            "schema": "mia-memory-backup/v1",
+            "version": __version__,
+            "exported_at": utc_now().isoformat(),
+            "agent_name": self.settings.name,
+            "state": {
+                key: self.store.get_state(key)
+                for key in ("born_at", "sleep_cycles", "drives", "highest_stage", "curriculum", "mia_mood")
+                if self.store.get_state(key) is not None
+            },
+            "episodes": [e.model_dump(mode="json") for e in self.store.list_episodes(limit=episode_limit)],
+            "semantic_triples": [t.model_dump(mode="json") for t in self.store.list_triples(include_invalidated=True)],
+            "skills": [s.model_dump(mode="json") for s in self.store.list_skills()],
+        }
+
+    def import_backup(self, payload: dict[str, Any]) -> dict[str, int]:
+        """Restore episodes, bi-temporal facts, skills, and safe state keys from a backup bundle."""
+        from mia.models import SemanticTriple
+
+        if payload.get("schema") != "mia-memory-backup/v1":
+            raise ValueError("Unsupported backup schema; expected 'mia-memory-backup/v1'.")
+
+        counts = {"state": 0, "episodes": 0, "triples": 0, "skills": 0}
+        allowed_state = {"born_at", "sleep_cycles", "drives", "highest_stage", "curriculum", "mia_mood"}
+        for key, value in dict(payload.get("state") or {}).items():
+            if key in allowed_state:
+                self.store.set_state(key, value)
+                counts["state"] += 1
+        for raw_ep in list(payload.get("episodes") or []):
+            self.store.save_episode(Episode.model_validate(raw_ep))
+            counts["episodes"] += 1
+        for raw_triple in list(payload.get("semantic_triples") or []):
+            self.store.save_triple(SemanticTriple.model_validate(raw_triple))
+            counts["triples"] += 1
+        for raw_skill in list(payload.get("skills") or []):
+            self.store.save_skill(ProceduralSkill.model_validate(raw_skill))
+            counts["skills"] += 1
+        self.store.append_audit("backup", "memory_imported", counts)
+        return counts
 
     def teach_skill(
         self,

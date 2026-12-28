@@ -1,0 +1,30 @@
+services:
+  mia:
+    build: .
+    image: ghcr.io/iganga360/mia:1.2.0
+    container_name: mia-agent
+    restart: unless-stopped
+    ports:
+      - "${MIA_PORT:-8765}:8765"
+    environment:
+      MIA_HOST: "0.0.0.0"
+      MIA_PORT: "8765"
+      MIA_DATA_DIR: "/data"
+      MIA_LLM_PROVIDER: "${MIA_LLM_PROVIDER:-local}"
+      MIA_LLM_MODEL: "${MIA_LLM_MODEL:-}"
+      MIA_BRIDGE_TOKEN: "${MIA_BRIDGE_TOKEN:-}"
+      MIA_CORS_ORIGINS: "${MIA_CORS_ORIGINS:-}"
+      MIA_ENABLE_SIMULATOR: "${MIA_ENABLE_SIMULATOR:-true}"
+      MIA_REQUIRE_CONFIRMATION_SENSITIVE: "${MIA_REQUIRE_CONFIRMATION_SENSITIVE:-true}"
+      MIA_REQUIRE_CONFIRMATION_CRITICAL: "${MIA_REQUIRE_CONFIRMATION_CRITICAL:-true}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      NVIDIA_API_KEY: "${NVIDIA_API_KEY:-}"
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+      HOME_ASSISTANT_URL: "${HOME_ASSISTANT_URL:-}"
+      HOME_ASSISTANT_TOKEN: "${HOME_ASSISTANT_TOKEN:-}"
+    volumes:
+      - mia-data:/data
+
+volumes:
+  mia-data:

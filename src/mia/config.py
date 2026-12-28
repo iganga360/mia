@@ -77,6 +77,10 @@ class MiaSettings:
     home_assistant_token: str | None = field(
         default_factory=lambda: os.getenv("HOME_ASSISTANT_TOKEN") or None
     )
+    companion_command_timeout: float = field(
+        default_factory=lambda: float(os.getenv("MIA_COMPANION_TIMEOUT", "12.0"))
+    )
+    cors_origins: list[str] = field(default_factory=lambda: _env_list("MIA_CORS_ORIGINS"))
 
     # Safety gates
     require_confirmation_sensitive: bool = field(

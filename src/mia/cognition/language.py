@@ -187,6 +187,10 @@ class LanguageEngine:
         ):
             return ParsedUtterance(clean, lang, lang_name, "sleep_consolidate", entities, facts, 0.92)
 
+        if any(p in low for p in ("desktop status", "workstation status", "pc status", "computer status", "cpu usage", "disk space")):
+            entities["device_id"] = "desktop-sim"
+            return ParsedUtterance(clean, lang, lang_name, "desktop_status", entities, facts, 0.86)
+
         if any(p in low for p in ("status", "how old are you", "your stage", "growth", "how are you growing", "ನಿಮ್ಮ ಸ್ಥಿತಿ")):
             return ParsedUtterance(clean, lang, lang_name, "status", entities, facts, 0.90)
 
@@ -225,6 +229,11 @@ class LanguageEngine:
             entities["text"] = (msg_match.group(2) or "Hi!").strip()
             return ParsedUtterance(clean, lang, lang_name, "send_message", entities, facts, 0.86)
 
+        url_match = re.search(r"\bopen\s+(https?://[^\s]+)", clean, re.I)
+        if url_match:
+            entities.update({"device_id": "desktop-local", "url": url_match.group(1).strip()})
+            return ParsedUtterance(clean, lang, lang_name, "open_url", entities, facts, 0.88)
+
         open_match = re.search(r"(?:open|launch|start)\s+(?:the\s+)?(?:app\s+)?([A-Za-z0-9_.]+)", clean, re.I)
         if open_match:
             app_name = open_match.group(1).strip().lower()
@@ -248,6 +257,20 @@ class LanguageEngine:
         if any(w in low for w in ("home screen", "go home", "press home")):
             entities.update({"device_id": "android-sim", "key": "HOME"})
             return ParsedUtterance(clean, lang, lang_name, "android_key", entities, facts, 0.85)
+
+        if re.search(r"\block\b.*\bdoor\b", low) or "lock front door" in low:
+            entities.update({"device_id": "home-sim", "entity_id": "lock.front_door"})
+            return ParsedUtterance(clean, lang, lang_name, "iot_lock_door", entities, facts, 0.88)
+
+        climate_match = re.search(r"(?:thermostat|ac|temperature|climate)\s+(?:to\s+)?(\d{1,2}(?:\.\d)?)", low)
+        if climate_match:
+            temp = max(16.0, min(32.0, float(climate_match.group(1))))
+            entities.update({"device_id": "home-sim", "entity_id": "climate.living_room", "target_c": temp})
+            return ParsedUtterance(clean, lang, lang_name, "iot_climate", entities, facts, 0.86)
+
+        if any(p in low for p in ("notifications", "check notifications", "my alerts")):
+            entities["device_id"] = "android-sim"
+            return ParsedUtterance(clean, lang, lang_name, "read_notifications", entities, facts, 0.86)
 
         if any(w in low for w in ("hi", "hello", "hey", "hola", "bonjour", "hallo", "ನಮಸ್ಕಾರ", "नमस्ते", "வணக்கம்", "నమస్కారం", "你好", "こんにちは", "مرحبا")):
             return ParsedUtterance(clean, lang, lang_name, "greeting", entities, facts, 0.90)

@@ -94,6 +94,7 @@ class SimulatorDriver(DeviceDriver):
                     DeviceCapability(name="status", description="List home entity states.", risk_tier=RiskTier.READ_ONLY),
                     DeviceCapability(name="set_light", description="Toggle or dim a room light.", risk_tier=RiskTier.LOW_IMPACT, parameters_schema={"entity_id": "string", "state": "on|off"}),
                     DeviceCapability(name="set_climate", description="Set thermostat target temperature.", risk_tier=RiskTier.LOW_IMPACT, parameters_schema={"entity_id": "string", "target_c": "number"}),
+                    DeviceCapability(name="lock_door", description="Lock front door lock.", risk_tier=RiskTier.LOW_IMPACT, parameters_schema={"entity_id": "string"}),
                     DeviceCapability(name="unlock_door", description="Unlock front door lock.", risk_tier=RiskTier.CRITICAL, parameters_schema={"entity_id": "string"}),
                 ],
             ),
@@ -179,6 +180,10 @@ class SimulatorDriver(DeviceDriver):
                 temp = float(params.get("target_c", 23))
                 entities[eid] = {"state": "cool", "target_c": temp}
                 return ActionResult(request_id=request.id, device_id=dev_id, action=action, ok=True, message=f"Set {eid} target to {temp}°C.", data={"entity_id": eid, "target_c": temp})
+            if action == "lock_door":
+                eid = str(params.get("entity_id", "lock.front_door"))
+                entities[eid] = {"state": "locked"}
+                return ActionResult(request_id=request.id, device_id=dev_id, action=action, ok=True, message=f"Locked {eid}.", data={"entity_id": eid, "state": "locked"})
             if action == "unlock_door":
                 eid = str(params.get("entity_id", "lock.front_door"))
                 entities[eid] = {"state": "unlocked"}

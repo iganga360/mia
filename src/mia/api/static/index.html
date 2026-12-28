@@ -2,8 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#0e1525" />
+  <meta name="description" content="Mia — Human-inspired developmental AI agent with universal device control, CoALA 4-tier memory, and human-in-the-loop safety." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mia AI" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="/static/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png" />
   <title>Mia — Developmental AI Command Center</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
@@ -11,27 +20,40 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <img src="/assets/mia-icon.png" alt="Mia Logo" class="orb" id="miaOrb" width="42" height="42" />
+        <img src="/static/icons/icon-192.png" alt="Mia emblem" class="orb" id="miaOrb" width="44" height="44" />
         <div>
-          <h1>MIA</h1>
+          <h1>MIA <span class="ver" id="versionTag">v1.2.0</span></h1>
           <p class="subtitle">Human-Inspired Developmental AI Agent</p>
         </div>
       </div>
-      <div class="topbar-actions">
+      <div class="topbar-actions" role="toolbar" aria-label="Agent controls">
         <span class="pill" id="stageBadge">Stage 1 · Newborn</span>
         <span class="pill mood-pill" id="moodBadge">Mood: calm</span>
         <span class="pill provider-pill" id="providerBadge">Brain: local</span>
+        <span class="pill ws-pill" id="wsBadge" title="Live cross-device WebSocket sync">Sync: connecting</span>
+        <button type="button" class="btn secondary" id="installBtn" hidden>Install App</button>
+        <button type="button" class="btn secondary" id="pairBtn">Pair Device</button>
+        <button type="button" class="btn secondary" id="exportBtn">Export Memory</button>
         <button type="button" class="btn secondary" id="sleepBtn">Sleep Consolidate</button>
         <button type="button" class="btn secondary" id="teachOpenBtn">Teach Skill</button>
         <button type="button" class="btn danger" id="killBtn">Kill Switch</button>
       </div>
     </header>
 
+    <div class="status-banner" id="statusBanner" role="status" aria-live="polite" hidden>
+      <span id="statusBannerText"></span>
+      <button type="button" class="btn secondary banner-close" id="statusBannerClose" aria-label="Dismiss notification">Dismiss</button>
+    </div>
+
     <main class="hud-grid">
       <section class="panel chat-panel" aria-labelledby="chatHeading">
         <div class="panel-head">
           <h2 id="chatHeading">Live Dialogue &amp; Thought Trace</h2>
-          <span class="hint" id="langHint">25+ languages · Indic ready</span>
+          <div class="chat-tools">
+            <button type="button" class="btn secondary tool-btn" id="ttsToggleBtn" aria-pressed="false" title="Toggle spoken replies">Speak: Off</button>
+            <button type="button" class="btn secondary tool-btn" id="micBtn" title="Speak command (Web Speech API)" hidden>Mic</button>
+            <span class="hint" id="langHint">25+ languages · Indic ready</span>
+          </div>
         </div>
         <div class="chat-feed" id="chatFeed" role="log" aria-live="polite"></div>
         <form class="chat-form" id="chatForm">
@@ -39,7 +61,8 @@
             type="text"
             id="chatInput"
             name="message"
-            placeholder="Talk in English, ಕನ್ನಡ, हिन्दी, Español... or command a device"
+            aria-label="Message Mia"
+            placeholder="Talk in English, ಕನ್ನಡ, हिन्दी, Español... or command any device"
             autocomplete="off"
             required
           />
@@ -49,6 +72,7 @@
           <button type="button" class="chip" data-msg="Hello Mia! My name is Ganga.">Introduce</button>
           <button type="button" class="chip" data-msg="ನಮಸ್ಕಾರ ಮಿಯಾ, ನನಗೆ ಕನ್ನಡ ಇಷ್ಟ">Kannada Greeting</button>
           <button type="button" class="chip" data-msg="Check my battery">Phone Battery</button>
+          <button type="button" class="chip" data-msg="Desktop status">Desktop Status</button>
           <button type="button" class="chip" data-msg="Turn on living room light">Living Room Light</button>
           <button type="button" class="chip" data-msg="Unlock front door">Test Safety Gate</button>
           <button type="button" class="chip" data-msg="What do you remember?">Recall Memory</button>
@@ -78,7 +102,7 @@
       <section class="panel devices-panel" aria-labelledby="devicesHeading">
         <div class="panel-head">
           <h2 id="devicesHeading">Universal Device Fabric</h2>
-          <span class="hint">MCP · Android · IoT</span>
+          <span class="hint" id="deviceCountHint">Android · iOS · Desktop · IoT · MCP</span>
         </div>
         <div class="device-list" id="deviceList"></div>
       </section>
@@ -88,16 +112,27 @@
           <h2 id="memoryHeading">CoALA 4-Tier Memory &amp; Safety</h2>
           <span class="hint" id="safetyState">Safety Armed</span>
         </div>
-        <div class="tabs" role="tablist">
-          <button type="button" class="tab active" data-tab="facts">Semantic Facts</button>
-          <button type="button" class="tab" data-tab="skills">Skills</button>
-          <button type="button" class="tab" data-tab="confirm">Confirmations</button>
-          <button type="button" class="tab" data-tab="audit">Audit Log</button>
+        <div class="tabs" role="tablist" aria-label="Memory and safety sections">
+          <button type="button" role="tab" aria-selected="true" class="tab active" data-tab="facts">Semantic Facts</button>
+          <button type="button" role="tab" aria-selected="false" class="tab" data-tab="skills">Skills</button>
+          <button type="button" role="tab" aria-selected="false" class="tab" data-tab="confirm">Confirmations</button>
+          <button type="button" role="tab" aria-selected="false" class="tab" data-tab="audit">Audit Log</button>
         </div>
         <div class="tab-body" id="memoryBody"></div>
       </section>
     </main>
   </div>
+
+  <!-- Native modal dialog for cross-device pairing -->
+  <dialog id="pairDialog" aria-labelledby="pairDialogTitle">
+    <h1 id="pairDialogTitle">Pair Any Device</h1>
+    <p class="dialog-copy">Connect Android, iOS/iPadOS Safari (Add to Home Screen), macOS, Windows, Linux, or remote MCP clients using these endpoints.</p>
+    <div class="pair-grid" id="pairDetails"></div>
+    <p class="hint">Tip: start the server with <code>mia serve --lan</code> so phones and tablets on your Wi-Fi can reach Mia.</p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="close" class="btn primary" autofocus>Done</button>
+    </form>
+  </dialog>
 
   <!-- Native modal dialog for teaching a procedural skill (Vygotsky MKO scaffolding) -->
   <dialog id="teachDialog" aria-labelledby="teachDialogTitle">

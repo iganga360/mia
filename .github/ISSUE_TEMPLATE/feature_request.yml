@@ -1,0 +1,19 @@
+name: Feature Request
+description: Propose a new capability, device driver, or cognitive enhancement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature summary
+      description: What would you like Mia to learn or support?
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety & Risk Tier impact
+      description: Which risk tier (READ_ONLY, LOW_IMPACT, SENSITIVE, CRITICAL) applies?
+    validations:
+      required: false

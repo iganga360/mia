@@ -1,15 +1,19 @@
 [build-system]
-requires = ["setuptools>=68.0", "wheel"]
+requires = ["setuptools>=77.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "mia-agent"
-version = "1.1.0"
-description = "Mia — Human-inspired developmental AI agent with CoALA 4-tier memory, sleep consolidation, multilingual PAD emotion engine, MCP-native universal device control (Android, Desktop, IoT), and human-in-the-loop safety."
+version = "1.2.0"
+description = "Mia — Human-inspired developmental AI agent with CoALA 4-tier memory, sleep consolidation, multilingual PAD emotion engine, MCP-native universal device control (Android, iOS/PWA, Desktop, IoT), and human-in-the-loop safety."
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 authors = [
+  { name = "Gangadhara J V", email = "234954685+iganga360@users.noreply.github.com" }
+]
+maintainers = [
   { name = "Gangadhara J V", email = "234954685+iganga360@users.noreply.github.com" }
 ]
 keywords = [
@@ -17,12 +21,31 @@ keywords = [
   "developmental-ai",
   "cognitive-architecture",
   "android",
+  "ios",
+  "pwa",
+  "cross-platform",
   "mcp",
   "coala",
   "continual-learning",
   "multilingual",
   "affective-computing",
   "iot",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Home Automation",
+  "Framework :: FastAPI",
 ]
 dependencies = [
   "pydantic>=2.7",
@@ -37,7 +60,16 @@ dev = [
   "pytest>=8.2",
   "pytest-asyncio>=0.23",
   "ruff>=0.6",
+  "build>=1.2",
+  "twine>=5.1",
 ]
+
+[project.urls]
+Homepage = "https://github.com/iganga360/mia"
+Repository = "https://github.com/iganga360/mia"
+Issues = "https://github.com/iganga360/mia/issues"
+Changelog = "https://github.com/iganga360/mia/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/iganga360/mia/tree/main/docs"
 
 [project.scripts]
 mia = "mia.cli:main"
@@ -46,7 +78,7 @@ mia = "mia.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-mia = ["api/static/*"]
+mia = ["api/static/*", "api/static/icons/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

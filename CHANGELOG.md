@@ -4,6 +4,24 @@ All notable changes to **Mia** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-28
+
+### Added
+- **Universal Multi-Device Companion Hub** (`src/mia/devices/companion.py`): generalized `AndroidCompanionHub` (aliased as `UniversalCompanionHub`, 100% backward compatible with Android v1.1) to support `android`, `ios`, `ipados`, `web`, `pwa`, `macos`, `windows`, `linux`, `desktop`, `wearable`, `tv`, `iot`, `browser`, and `raspberry_pi` devices with custom capability registration and live multi-device WebSocket `broadcast()`.
+- **Cross-Platform Desktop Driver v1.2** (`src/mia/devices/desktop.py`): added Linux/macOS/Windows disk telemetry, laptop battery read, native desktop notifications (`notify-send`/`osascript`), safe `http`/`https`-only `open_url`, and bounded clipboard writes (`wl-copy`/`xclip`/`pbcopy`/`clip`).
+- **Expanded Smart Home / Matter IoT Driver** (`src/mia/devices/iot_homeassistant.py`): added strict `entity_id` validation plus `set_climate`, `set_fan`, `set_media_volume`, `call_scene`, and `lock_door` actions (and symmetric `lock_door` in `SimulatorDriver`).
+- **Smart Device Routing** (`src/mia/devices/registry.py`, `src/mia/cognition/decision.py`): prefers live online hardware/companions over simulators automatically while keeping zero-key simulator fallback intact.
+- **Installable Cross-Device PWA Command Center** (`src/mia/api/static/`): added `manifest.webmanifest`, network-first `sw.js`, bundled `icon-192.png`/`icon-512.png` icons (wheel-safe!), real-time WebSocket sync, WCAG touch targets, `safe-area-inset-*` notch support, `Pair Device` dialog, `Export Memory` button, episode feedback buttons, device quick-action buttons, and optional Web Speech API voice STT/TTS.
+- **Remote MCP HTTP Bridge & Expanded MCP Tools** (`src/mia/protocols/mcp_server.py`, `src/mia/api/server.py`): added `POST /api/mcp`, `ping`, `mia_list_pending_confirmations`, `mia_resolve_confirmation`, `mia_get_audit_log`, `mia_export_memory`, and `mia://memory/facts`, `mia://memory/skills`, `mia://safety/status` resources.
+- **CLI & Packaging Upgrades** (`src/mia/cli.py`, `pyproject.toml`, `Dockerfile`, `docker-compose.yml`): added `--version`, `mia doctor`, `mia pair`, `mia export`, `mia import`, `mia serve --lan`, configurable `MIA_CORS_ORIGINS`, SPDX license metadata, and multi-arch Docker packaging.
+- **Official Repository Governance & Automation**: added `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.github/dependabot.yml`, structured issue/PR templates, `.github/workflows/release.yml`, and `docs/UNIVERSAL_DEVICES.md`.
+
+### Fixed
+- Unified hardcoded version strings in `server.py` and `mcp_server.py` to read from `mia.__version__`.
+- Fixed `open_url` intent precedence in `LanguageEngine` so `https://` URLs are not misparsed as app names.
+- Replaced deprecated setuptools `project.license` TOML table with SPDX `license = "MIT"` and `license-files = ["LICENSE"]`.
+- Bundled PWA icons inside `src/mia/api/static/icons/` so installed Python wheels serve icons standalone outside the git checkout.
+
 ## [1.1.0] - 2026-12-28
 
 ### Added
