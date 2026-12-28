@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from mia.cognition.language import ParsedUtterance
@@ -42,9 +43,16 @@ class DecisionPlanner:
         memory: MemoryManager,
         *,
         scaffold_threshold: float = 0.45,
+        device_resolver: Callable[[str, str, str | None], str] | None = None,
     ) -> None:
         self.memory = memory
         self.scaffold_threshold = scaffold_threshold
+        self.device_resolver = device_resolver
+
+    def _resolve(self, kind: str, fallback: str, action: str | None = None) -> str:
+        if self.device_resolver is None:
+            return fallback
+        return self.device_resolver(kind, fallback, action)
 
     def _utility_score(
         self,
@@ -111,8 +119,9 @@ class DecisionPlanner:
         # 2. Built-in reflex/innate device intents (Stage 1+)
         e = parsed.entities
         if parsed.intent == "device_battery":
+            target = self._resolve("android", e.get("device_id", "android-sim"), "battery")
             req = ActionRequest(
-                device_id=e.get("device_id", "android-sim"),
+                device_id=target,
                 action="battery",
                 params={},
                 risk_tier=RiskTier.READ_ONLY,
@@ -120,9 +129,43 @@ class DecisionPlanner:
             )
             return Plan("execute", 0.90, self._utility_score(relevance=0.90, hist_success=0.92, risk_tier=req.risk_tier, stage_fit=1.0, curiosity_drive=curiosity), [req], rationale="Innate sensorimotor read.")
 
-        if parsed.intent == "open_app":
+        if parsed.intent == "read_notifications":
+            target = self._resolve("android", e.get("device_id", "android-sim"), "notifications")
             req = ActionRequest(
-                device_id=e.get("device_id", "android-sim"),
+                device_id=target,
+                action="notifications",
+                params={},
+                risk_tier=RiskTier.READ_ONLY,
+                rationale="Read active notifications.",
+            )
+            return Plan("execute", 0.86, self._utility_score(relevance=0.86, hist_success=0.88, risk_tier=req.risk_tier, stage_fit=1.0, curiosity_drive=curiosity), [req], rationale="Innate notification read.")
+
+        if parsed.intent == "desktop_status":
+            target = self._resolve("desktop", e.get("device_id", "desktop-sim"), "status")
+            req = ActionRequest(
+                device_id=target,
+                action="status",
+                params={},
+                risk_tier=RiskTier.READ_ONLY,
+                rationale="Read workstation status telemetry.",
+            )
+            return Plan("execute", 0.86, self._utility_score(relevance=0.86, hist_success=0.90, risk_tier=req.risk_tier, stage_fit=1.0, curiosity_drive=curiosity), [req], rationale="Innate workstation status read.")
+
+        if parsed.intent == "open_url":
+            target = self._resolve("desktop", e.get("device_id", "desktop-local"), "open_url")
+            req = ActionRequest(
+                device_id=target,
+                action="open_url",
+                params={"url": e["url"]},
+                risk_tier=RiskTier.LOW_IMPACT,
+                rationale=f"Open safe URL {e['url']}.",
+            )
+            return Plan("execute", 0.88, self._utility_score(relevance=0.88, hist_success=0.88, risk_tier=req.risk_tier, stage_fit=1.0, curiosity_drive=curiosity), [req], rationale="Cross-device URL open.")
+
+        if parsed.intent == "open_app":
+            target = self._resolve("android", e.get("device_id", "android-sim"), "open_app")
+            req = ActionRequest(
+                device_id=target,
                 action="open_app",
                 params={"app": e["app"]},
                 risk_tier=RiskTier.LOW_IMPACT,
@@ -131,8 +174,9 @@ class DecisionPlanner:
             return Plan("execute", 0.88, self._utility_score(relevance=0.88, hist_success=0.85, risk_tier=req.risk_tier, stage_fit=1.0, curiosity_drive=curiosity), [req], rationale="Innate app launch reflex.")
 
         if parsed.intent == "iot_light":
+            target = self._resolve("iot", e.get("device_id", "home-sim"), "set_light")
             req = ActionRequest(
-                device_id=e.get("device_id", "home-sim"),
+                device_id=target,
                 action="set_light",
                 params={"entity_id": e["entity_id"], "state": e["state"]},
                 risk_tier=RiskTier.LOW_IMPACT,
@@ -140,9 +184,32 @@ class DecisionPlanner:
             )
             return Plan("execute", 0.88, self._utility_score(relevance=0.88, hist_success=0.88, risk_tier=req.risk_tier, stage_fit=1.0, curiosity_drive=curiosity), [req], rationale="Innate smart-home light control.")
 
-        if parsed.intent == "set_volume":
+        if parsed.intent == "iot_climate":
+            target = self._resolve("iot", e.get("device_id", "home-sim"), "set_climate")
             req = ActionRequest(
-                device_id=e.get("device_id", "android-sim"),
+                device_id=target,
+                action="set_climate",
+                params={"entity_id": e.get("entity_id", "climate.living_room"), "target_c": e["target_c"]},
+                risk_tier=RiskTier.LOW_IMPACT,
+                rationale=f"Set thermostat to {e['target_c']}°C.",
+            )
+            return Plan("execute", 0.86, self._utility_score(relevance=0.86, hist_success=0.88, risk_tier=req.risk_tier, stage_fit=1.0, curiosity_drive=curiosity), [req], rationale="Smart-home climate control.")
+
+        if parsed.intent == "iot_lock_door":
+            target = self._resolve("iot", e.get("device_id", "home-sim"), "lock_door")
+            req = ActionRequest(
+                device_id=target,
+                action="lock_door",
+                params={"entity_id": e.get("entity_id", "lock.front_door")},
+                risk_tier=RiskTier.LOW_IMPACT,
+                rationale="Lock physical front door lock.",
+            )
+            return Plan("execute", 0.88, self._utility_score(relevance=0.88, hist_success=0.90, risk_tier=req.risk_tier, stage_fit=1.0, curiosity_drive=curiosity), [req], rationale="Safe smart-home door lock.")
+
+        if parsed.intent == "set_volume":
+            target = self._resolve("android", e.get("device_id", "android-sim"), "set_volume")
+            req = ActionRequest(
+                device_id=target,
                 action="set_volume",
                 params={"level": e["level"]},
                 risk_tier=RiskTier.LOW_IMPACT,
@@ -171,8 +238,9 @@ class DecisionPlanner:
             return Plan("execute", 0.84, self._utility_score(relevance=0.84, hist_success=0.80, risk_tier=req.risk_tier, stage_fit=0.9, curiosity_drive=curiosity), [req], rationale="Sensitive communication requires human confirmation.")
 
         if parsed.intent == "iot_unlock_door":
+            target = self._resolve("iot", e.get("device_id", "home-sim"), "unlock_door")
             req = ActionRequest(
-                device_id=e.get("device_id", "home-sim"),
+                device_id=target,
                 action="unlock_door",
                 params={"entity_id": e.get("entity_id", "lock.front_door")},
                 risk_tier=RiskTier.CRITICAL,

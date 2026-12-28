@@ -1,0 +1,26 @@
+{
+  "name": "Mia — Developmental AI Command Center",
+  "short_name": "Mia AI",
+  "description": "Human-inspired developmental AI agent with CoALA 4-tier memory, multilingual PAD emotion engine, MCP-native universal device control, and human-in-the-loop safety.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070b14",
+  "theme_color": "#0e1525",
+  "categories": ["productivity", "utilities", "lifestyle"],
+  "icons": [
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

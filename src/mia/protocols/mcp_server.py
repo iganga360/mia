@@ -1,4 +1,4 @@
-"""Standards-compliant Model Context Protocol (MCP) JSON-RPC 2.0 server over stdio."""
+"""Standards-compliant Model Context Protocol (MCP) JSON-RPC 2.0 server over stdio and HTTP."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from mia.models import ActionRequest, RiskTier
 
 
 class MiaMcpServer:
-    """Exposes Mia's cognition, 4-tier memory, and universal devices to any MCP host."""
+    """Exposes Mia's cognition, 4-tier memory, safety, and universal devices to any MCP host."""
 
     PROTOCOL_VERSION = "2024-11-05"
 
@@ -89,6 +89,36 @@ class MiaMcpServer:
                     "required": ["kill_switch"],
                 },
             },
+            {
+                "name": "mia_list_pending_confirmations",
+                "description": "List pending human-in-the-loop safety confirmation tickets.",
+                "inputSchema": {"type": "object", "properties": {}},
+            },
+            {
+                "name": "mia_resolve_confirmation",
+                "description": "Approve or deny a pending SENSITIVE/CRITICAL confirmation ticket.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "confirmation_id": {"type": "string"},
+                        "approved": {"type": "boolean"},
+                    },
+                    "required": ["confirmation_id", "approved"],
+                },
+            },
+            {
+                "name": "mia_get_audit_log",
+                "description": "Read recent immutable audit log entries for safety and learning transparency.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {"limit": {"type": "integer", "minimum": 1, "maximum": 200}},
+                },
+            },
+            {
+                "name": "mia_export_memory",
+                "description": "Export a portable JSON backup of Mia's memories, facts, skills, and growth state.",
+                "inputSchema": {"type": "object", "properties": {}},
+            },
         ]
 
     def _resources(self) -> list[dict[str, Any]]:
@@ -96,15 +126,23 @@ class MiaMcpServer:
             {"uri": "mia://state/growth", "name": "Growth Snapshot", "mimeType": "application/json"},
             {"uri": "mia://state/affect", "name": "PAD Affect State", "mimeType": "application/json"},
             {"uri": "mia://devices/inventory", "name": "Device Inventory", "mimeType": "application/json"},
+            {"uri": "mia://memory/facts", "name": "Active Semantic Facts", "mimeType": "application/json"},
+            {"uri": "mia://memory/skills", "name": "Learned Procedural Skills", "mimeType": "application/json"},
+            {"uri": "mia://safety/status", "name": "Safety Gate Status", "mimeType": "application/json"},
         ]
 
     async def handle_request(self, message: dict[str, Any]) -> dict[str, Any] | None:
+        from mia import __version__
+
         req_id = message.get("id")
         method = message.get("method", "")
         params = message.get("params") or {}
 
         if method == "notifications/initialized":
             return None
+
+        if method == "ping":
+            return {"jsonrpc": "2.0", "id": req_id, "result": {}}
 
         if method == "initialize":
             return {
@@ -113,7 +151,7 @@ class MiaMcpServer:
                 "result": {
                     "protocolVersion": self.PROTOCOL_VERSION,
                     "capabilities": {"tools": {}, "resources": {}},
-                    "serverInfo": {"name": "mia-agent", "version": "1.0.0"},
+                    "serverInfo": {"name": "mia-agent", "version": __version__},
                 },
             }
 
@@ -126,11 +164,17 @@ class MiaMcpServer:
         if method == "resources/read":
             uri = params.get("uri", "")
             if uri == "mia://state/growth":
-                payload = self.brain.growth_snapshot().model_dump(mode="json")
+                payload: Any = self.brain.growth_snapshot().model_dump(mode="json")
             elif uri == "mia://state/affect":
                 payload = self.brain.emotion.current_mood().model_dump(mode="json")
             elif uri == "mia://devices/inventory":
                 payload = [d.model_dump(mode="json") for d in self.brain.registry.list_devices()]
+            elif uri == "mia://memory/facts":
+                payload = [t.model_dump(mode="json") for t in self.brain.store.list_triples(include_invalidated=False)]
+            elif uri == "mia://memory/skills":
+                payload = [s.model_dump(mode="json") for s in self.brain.store.list_skills()]
+            elif uri == "mia://safety/status":
+                payload = self.brain.safety.status()
             else:
                 return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32002, "message": f"Unknown resource: {uri}"}}
             return {
@@ -203,6 +247,15 @@ class MiaMcpServer:
             else:
                 self.brain.safety.deactivate_kill_switch("Resumed via MCP")
             return self.brain.safety.status()
+        if name == "mia_list_pending_confirmations":
+            return [t.model_dump(mode="json") for t in self.brain.store.list_confirmations("pending")]
+        if name == "mia_resolve_confirmation":
+            return await self.brain.resolve_confirmation(str(args["confirmation_id"]), approved=bool(args["approved"]))
+        if name == "mia_get_audit_log":
+            limit = max(1, min(200, int(args.get("limit", 30))))
+            return self.brain.store.list_audit(limit=limit)
+        if name == "mia_export_memory":
+            return self.brain.export_backup()
         raise ValueError(f"Unknown MCP tool: {name}")
 
     async def serve_stdio(self) -> None:

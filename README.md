@@ -10,12 +10,20 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/iganga360/mia/actions/workflows/ci.yml"><img src="https://github.com/iganga360/mia/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
+  <img src="https://img.shields.io/badge/Version-1.2.0-22D3EE?style=flat-square" alt="Version 1.2.0" />
   <img src="https://img.shields.io/badge/Stages-0%20%E2%86%92%204%20Developmental-22D3EE?style=flat-square" alt="Stages 0 to 4" />
   <img src="https://img.shields.io/badge/Memory-CoALA%204--Tier%20%2B%20Bi--Temporal-A78BFA?style=flat-square" alt="CoALA Memory" />
   <img src="https://img.shields.io/badge/Languages-25%2B%20(Indic%20Ready)-34D399?style=flat-square" alt="Multilingual" />
-  <img src="https://img.shields.io/badge/Control-Android%20%7C%20Desktop%20%7C%20IoT%20%7C%20MCP-0EA5E9?style=flat-square" alt="Universal Control" />
+  <img src="https://img.shields.io/badge/Devices-Android%20%7C%20iOS%20PWA%20%7C%20Desktop%20%7C%20Docker%20%7C%20IoT%20%7C%20MCP-0EA5E9?style=flat-square" alt="Universal Control" />
   <img src="https://img.shields.io/badge/Safety-4--Tier%20Gate%20%2B%20Kill%20Switch-F87171?style=flat-square" alt="Safety Gate" />
   <img src="https://img.shields.io/badge/License-MIT-white?style=flat-square" alt="MIT License" />
+</p>
+
+<p align="center">
+  <strong>Live Site:</strong> <a href="https://iganga360.github.io/mia/">https://iganga360.github.io/mia/</a> ·
+  <strong>Latest Release:</strong> <a href="https://github.com/iganga360/mia/releases/tag/v1.1.0">v1.1.0</a> ·
+  <strong>Coordination:</strong> <a href="COORDINATION.md">COORDINATION.md</a>
 </p>
 
 ---
@@ -97,12 +105,17 @@ python examples/demo_growth_journey.py
 # 3. Chat interactively (English, Kannada, Hindi, Tamil, Spanish, etc.)
 mia chat
 
-# 4. Launch the FastAPI server + Web Command Center HUD
-mia serve
-# Open http://127.0.0.1:8765
+# 4. Launch the FastAPI server + Installable Cross-Device PWA (add --lan for phones/tablets)
+mia serve --lan
+# Open http://127.0.0.1:8765 (or run `mia pair` to print LAN URLs)
 
-# 5. Run Mia as an MCP JSON-RPC 2.0 server over stdio
+# 5. Diagnostics, backup/restore, and MCP server (stdio or POST /api/mcp)
+mia doctor
+mia export -o mia-backup.json
 mia mcp
+
+# Or deploy via Docker on Linux, macOS, Windows, or Raspberry Pi
+docker compose up -d
 ```
 
 ### Plug in Any Frontier or Local Model
@@ -114,29 +127,34 @@ Copy [`.env.example`](.env.example) to `.env` and set `MIA_LLM_PROVIDER` to one 
 - `ollama` (local Ollama at `http://localhost:11434/v1`)
 - `anthropic` (`ANTHROPIC_API_KEY`)
 
-### Android Companion App (`android/`)
-Open [`android/`](android/) in Android Studio (Kotlin + Jetpack Compose + Material 3) to connect your Android phone via authenticated WebSocket with `MiaAccessibilityService`, `MiaAppFunctions` (on-device MCP contract), `MiaNotificationListener`, `MiaForegroundService`, multilingual `TextToSpeech`, and an instant **EMERGENCY KILL SWITCH**. See [`docs/ANDROID_AND_DEVICES.md`](docs/ANDROID_AND_DEVICES.md).
+### Universal Device Support (Android, iOS/iPadOS PWA, Desktop, IoT, Docker, MCP)
+- **Android Companion App (`android/`)**: Kotlin + Jetpack Compose + Material 3 with `MiaAccessibilityService`, `MiaAppFunctions`, `MiaNotificationListener`, `MiaForegroundService`, voice STT/TTS, and instant **EMERGENCY KILL SWITCH**.
+- **iOS / iPadOS / Desktop / Tablet**: Install the responsive **PWA** directly from Safari (*Share → Add to Home Screen*) or Chrome/Edge (*Install App*).
+- **Full cross-platform guide**: [`docs/UNIVERSAL_DEVICES.md`](docs/UNIVERSAL_DEVICES.md) and [`docs/ANDROID_AND_DEVICES.md`](docs/ANDROID_AND_DEVICES.md).
 
 ---
 
 ## Documentation
 
+- [`docs/UNIVERSAL_DEVICES.md`](docs/UNIVERSAL_DEVICES.md) — Universal setup guide (Android, iOS PWA, macOS, Windows, Linux, Docker/Raspberry Pi, Matter/Home Assistant, MCP HTTP).
 - [`docs/RESEARCH.md`](docs/RESEARCH.md) — Comparison vs Alexa+, Siri AI, Gemini, NVIDIA NeMo/AI-Q, J.A.R.V.I.S./E.D.I.T.H., and academic papers (CoALA, Zep, Mem0, Letta, Voyager, XSkill, Piaget, Vygotsky, PAD, MCP).
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Full system architecture diagram and module guide.
 - [`docs/DEVELOPMENTAL_STAGES.md`](docs/DEVELOPMENTAL_STAGES.md) — 9-month prenatal blueprint and Stage 0→4 promotion gates.
 - [`docs/ALGORITHMS.md`](docs/ALGORITHMS.md) — Mathematical formulas for Ebbinghaus decay, bi-temporal triples, PAD dynamics, utility+curiosity scoring, and skill crystallization.
 - [`docs/SAFETY_AND_PRIVACY.md`](docs/SAFETY_AND_PRIVACY.md) — 4-tier risk policy gate, confirmation tickets, kill switch, and local-first privacy.
 - [`docs/ANDROID_AND_DEVICES.md`](docs/ANDROID_AND_DEVICES.md) — Android Companion App, ADB, Home Assistant/Matter IoT, and MCP server guide.
-- [`CHANGELOG.md`](CHANGELOG.md) — Release history.
+- [`SECURITY.md`](SECURITY.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) · [`CHANGELOG.md`](CHANGELOG.md) — Governance and release history.
 
 ---
 
-## Running Tests
+## Running Tests & Building Package
 
 ```bash
 ruff check src tests examples
 pytest -v
 node --check src/mia/api/static/app.js
+node --check src/mia/api/static/sw.js
+python -m build && twine check dist/*
 ```
 
 ---

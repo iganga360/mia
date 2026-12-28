@@ -9,11 +9,15 @@ on:
 jobs:
   python:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
       - name: Install package & dev dependencies
         run: pip install -e ".[dev]"
       - name: Lint with ruff
@@ -22,6 +26,17 @@ jobs:
         run: pytest -v
       - name: Run developmental growth journey demo
         run: python examples/demo_growth_journey.py
+      - name: Build & verify wheel and sdist
+        if: matrix.python-version == '3.12'
+        run: |
+          python -m build
+          twine check dist/*
+          python -c "import zipfile, glob; whl=glob.glob('dist/*.whl')[0]; names=zipfile.ZipFile(whl).namelist(); assert any(n.endswith('manifest.webmanifest') for n in names); assert any(n.endswith('icon-192.png') for n in names); print('Verified wheel contents:', len(names), 'files')"
+      - uses: actions/upload-artifact@v4
+        if: matrix.python-version == '3.12'
+        with:
+          name: mia-agent-python-dist
+          path: dist/*
 
   web-syntax:
     runs-on: ubuntu-latest
@@ -30,8 +45,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Check Command Center JS syntax
-        run: node --check src/mia/api/static/app.js
+      - name: Check Command Center JS, Service Worker, Landing Page, and PWA manifest
+        run: |
+          node --check src/mia/api/static/app.js
+          node --check src/mia/api/static/sw.js
+          node --check site/app.js
+          node -e "const fs = require('fs'); const m = JSON.parse(fs.readFileSync('./src/mia/api/static/manifest.webmanifest', 'utf8')); if (!m.name || !m.icons?.length) process.exit(1); console.log('Manifest valid:', m.short_name);"
 
   android:
     runs-on: ubuntu-latest

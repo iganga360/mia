@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability Report
+    url: https://github.com/iganga360/mia/security/advisories/new
+    about: Please report security issues privately.
+  - name: Documentation & Architecture
+    url: https://github.com/iganga360/mia/tree/main/docs
+    about: Browse architecture, algorithms, developmental stages, and device guides.
