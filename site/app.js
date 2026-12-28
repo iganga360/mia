@@ -324,9 +324,9 @@
         else ctx.lineTo(sx, sy);
       }
       ctx.strokeStyle = isCopper
-        ? `rgba(224, 90, 43, ${0.22 + 0.36 * (l / layers)})`
-        : `rgba(242, 239, 233, ${0.06 + 0.14 * (l / layers)})`;
-      ctx.lineWidth = isCopper ? 1.8 : 0.9;
+        ? `rgba(184, 74, 32, ${0.26 + 0.42 * (l / layers)})`
+        : `rgba(20, 19, 17, ${0.07 + 0.16 * (l / layers)})`;
+      ctx.lineWidth = isCopper ? 1.85 : 0.9;
       ctx.stroke();
     }
   }
