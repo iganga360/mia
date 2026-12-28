@@ -141,6 +141,15 @@ node --check src/mia/api/static/app.js
 
 ---
 
+## Contributors
+
+- **Gangadhara J V ([`@iganga360`](https://github.com/iganga360))** — Creator & Lead Architect
+- **[@K0UND1NYA](https://github.com/K0UND1NYA)** — Invited Collaborator & Contributor
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) to join development.
+
+---
+
 ## License
 
-MIT © 2026 [Gangadhara J V (`iganga360`)](https://github.com/iganga360)
+MIT © 2026 [Gangadhara J V (`iganga360`)](https://github.com/iganga360) — see [`LICENSE`](LICENSE).

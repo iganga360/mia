@@ -4,6 +4,24 @@ All notable changes to **Mia** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-28
+
+### Added
+- **Live Android Companion Hub** (`src/mia/devices/companion.py`, `src/mia/api/server.py`): registers connected Android phones via WebSocket (`register`), dispatches real bidirectional commands (`execute_action` / `action_result`), handles live `sleep`, `confirm`, `resume`, `teach_skill`, and `telemetry` messages, and mounts `/assets` for the HUD.
+- **Native Android Companion v1.1 Features** (`android/`):
+  - Canva neural lotus mipmap launcher icons (`ic_launcher`, `ic_launcher_round`) across `mdpi`–`xxxhdpi`.
+  - Multilingual `SpeechRecognizer` voice input (STT) + auto-speak TTS toggle (`MiaVoiceController.kt`).
+  - Real `MiaDeviceExecutor.kt` (`battery`, `read_screen`, `notifications`, `global_nav`, `open_app` with aliases, `set_volume`, `tap`, `swipe`, `type`) with local kill-switch enforcement.
+  - Persistent `SharedPreferences` (`MiaPreferences.kt`), live permission status checker (`MiaPermissionsHelper.kt`), and notification-shade Kill Switch action button (`MiaForegroundService.kt`).
+  - Tabbed Jetpack Compose HUD (`Chat & Voice`, `Growth & Safety`, `Bridge`) with live XP/PAD meters and Approve/Deny confirmation cards (`MainActivity.kt`).
+  - Exponential-backoff auto-reconnect & clean shutdown fixing OkHttp thread-pool leak (`MiaBridgeClient.kt`).
+- **Repository Governance**: added `CONTRIBUTING.md` aligned with the MIT License (`LICENSE`).
+
+### Fixed
+- Upgraded Web HUD brand badge to display the exported Canva lotus emblem (`assets/mia-icon.png`) with kill-switch ring state.
+- Fixed Android 11+ package visibility (`<queries>`) so `open_app` discovers installed launcher apps.
+- Prevented repeated OkHttp client thread-pool leaks in `MiaBridgeClient`.
+
 ## [1.0.0] - 2026-12-28
 
 ### Added
