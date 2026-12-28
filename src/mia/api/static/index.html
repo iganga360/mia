@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Mia — Developmental AI Command Center</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="orb" id="miaOrb" aria-hidden="true"></div>
+        <div>
+          <h1>MIA</h1>
+          <p class="subtitle">Human-Inspired Developmental AI Agent</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill" id="stageBadge">Stage 1 · Newborn</span>
+        <span class="pill mood-pill" id="moodBadge">Mood: calm</span>
+        <span class="pill provider-pill" id="providerBadge">Brain: local</span>
+        <button type="button" class="btn secondary" id="sleepBtn">Sleep Consolidate</button>
+        <button type="button" class="btn secondary" id="teachOpenBtn">Teach Skill</button>
+        <button type="button" class="btn danger" id="killBtn">Kill Switch</button>
+      </div>
+    </header>
+
+    <main class="hud-grid">
+      <section class="panel chat-panel" aria-labelledby="chatHeading">
+        <div class="panel-head">
+          <h2 id="chatHeading">Live Dialogue &amp; Thought Trace</h2>
+          <span class="hint" id="langHint">25+ languages · Indic ready</span>
+        </div>
+        <div class="chat-feed" id="chatFeed" role="log" aria-live="polite"></div>
+        <form class="chat-form" id="chatForm">
+          <input
+            type="text"
+            id="chatInput"
+            name="message"
+            placeholder="Talk in English, ಕನ್ನಡ, हिन्दी, Español... or command a device"
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="btn primary">Send</button>
+        </form>
+        <div class="quick-prompts">
+          <button type="button" class="chip" data-msg="Hello Mia! My name is Ganga.">Introduce</button>
+          <button type="button" class="chip" data-msg="ನಮಸ್ಕಾರ ಮಿಯಾ, ನನಗೆ ಕನ್ನಡ ಇಷ್ಟ">Kannada Greeting</button>
+          <button type="button" class="chip" data-msg="Check my battery">Phone Battery</button>
+          <button type="button" class="chip" data-msg="Turn on living room light">Living Room Light</button>
+          <button type="button" class="chip" data-msg="Unlock front door">Test Safety Gate</button>
+          <button type="button" class="chip" data-msg="What do you remember?">Recall Memory</button>
+        </div>
+      </section>
+
+      <section class="panel growth-panel" aria-labelledby="growthHeading">
+        <div class="panel-head">
+          <h2 id="growthHeading">Developmental Growth (Stages 0 → 4)</h2>
+          <span class="hint" id="xpText">0 XP</span>
+        </div>
+        <div class="stage-timeline" id="stageTimeline"></div>
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span id="nextStageText">Progress to Stage 2</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <progress id="stageProgress" value="0" max="100"></progress>
+        </div>
+        <div class="metrics-grid" id="metricsGrid"></div>
+        <h3 class="subhead">PAD Affective State</h3>
+        <div class="pad-bars" id="padBars"></div>
+        <h3 class="subhead">ZPD Learning Curriculum</h3>
+        <ul class="mini-list" id="curriculumList"></ul>
+      </section>
+
+      <section class="panel devices-panel" aria-labelledby="devicesHeading">
+        <div class="panel-head">
+          <h2 id="devicesHeading">Universal Device Fabric</h2>
+          <span class="hint">MCP · Android · IoT</span>
+        </div>
+        <div class="device-list" id="deviceList"></div>
+      </section>
+
+      <section class="panel memory-panel" aria-labelledby="memoryHeading">
+        <div class="panel-head">
+          <h2 id="memoryHeading">CoALA 4-Tier Memory &amp; Safety</h2>
+          <span class="hint" id="safetyState">Safety Armed</span>
+        </div>
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab active" data-tab="facts">Semantic Facts</button>
+          <button type="button" class="tab" data-tab="skills">Skills</button>
+          <button type="button" class="tab" data-tab="confirm">Confirmations</button>
+          <button type="button" class="tab" data-tab="audit">Audit Log</button>
+        </div>
+        <div class="tab-body" id="memoryBody"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Native modal dialog for teaching a procedural skill (Vygotsky MKO scaffolding) -->
+  <dialog id="teachDialog" aria-labelledby="teachDialogTitle">
+    <h1 id="teachDialogTitle">Teach Mia a New Skill</h1>
+    <form method="dialog" id="teachForm" class="dialog-form">
+      <label>
+        Skill Name
+        <input type="text" id="skillName" required placeholder="e.g. study_mode" />
+      </label>
+      <label>
+        Trigger Phrase
+        <input type="text" id="skillTrigger" required placeholder="e.g. start study mode" />
+      </label>
+      <label>
+        Target Device
+        <select id="skillDevice">
+          <option value="home-sim">Virtual Smart Home (home-sim)</option>
+          <option value="android-sim">Virtual Android Phone (android-sim)</option>
+          <option value="desktop-sim">Virtual Workstation (desktop-sim)</option>
+        </select>
+      </label>
+      <label>
+        Action
+        <input type="text" id="skillAction" required value="set_light" />
+      </label>
+      <label>
+        Parameters (JSON)
+        <textarea id="skillParams" rows="3">{"entity_id": "light.living_room", "state": "on"}</textarea>
+      </label>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn secondary" autofocus formnovalidate>Cancel</button>
+        <button type="submit" value="save" class="btn primary">Save Skill</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Native modal dialog for high-risk safety confirmations (E.D.I.T.H. protocol) -->
+  <dialog id="confirmDialog" aria-labelledby="confirmDialogTitle">
+    <h1 id="confirmDialogTitle">Confirmation Required</h1>
+    <p id="confirmReason"></p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="deny" class="btn secondary" autofocus>Deny &amp; Cancel</button>
+      <button type="submit" value="approve" class="btn danger">Approve Action</button>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
