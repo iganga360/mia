@@ -57,54 +57,47 @@ class LocalSymbolicProvider(LLMProvider):
                 return greeting
             if user_name:
                 return self._pick(
-                    [f"Hey {user_name}! What's up?", f"Yo {user_name}, good to see you.", f"Hey {user_name}! Need anything?"],
+                    [f"Hey {user_name}.", f"Yo {user_name}, hey.", f"Hey {user_name}!"],
                     key,
                 )
-            return self._pick(
-                ["Hey! What's up?", "Hey there! How's it going?", "Hi! What are we doing?"],
-                key,
-            )
+            return self._pick(["Hey.", "Hey!", "Hi."], key)
 
         if intent == "laugh":
-            return self._pick(["Haha fair 😂", "Lol yeah", "Stoppp 😂", "Real tbh 😅"], key)
+            return self._pick(["Haha fair 😂", "Lol yeah", "Stoppp 😂", "Real 😅"], key)
 
         if intent == "thanks":
-            return self._pick([f"Anytime{name_bit}!", "Got you 👍", "No problem!", "Always."], key)
+            return self._pick([f"Anytime{name_bit}.", "Got you 👍", "No problem.", "Always."], key)
 
         if intent == "how_are_you":
-            return self._pick(
-                [f"Feeling {mood}. You?", f"All good here — pretty {mood}. How about you?", f"Chilling, {mood} vibes. You?"],
-                key,
-            )
+            return self._pick([f"Feeling {mood}. You?", f"Good, pretty {mood}. You?", f"{mood.capitalize()} vibes."], key)
 
         if intent == "goodbye":
-            return self._pick([f"Later{name_bit}!", "Catch you later.", "Rest up — bye!", "See ya!"], key)
+            return self._pick([f"Later{name_bit}.", "See ya.", "Bye!", "Catch you later."], key)
 
         if intent == "ack":
-            return self._pick(["Cool.", "Got it.", "Bet.", "Sounds good."], key)
+            return self._pick(["Cool.", "Got it.", "Bet.", "Alright."], key)
 
         if intent == "praise":
-            return self._pick(["Appreciate that 🙌", "Thanks! Trying my best.", "Nice, glad that worked!"], key)
+            return self._pick(["Appreciate that 🙌", "Glad that worked.", "Thanks!"], key)
 
         if intent == "who_are_you":
-            return f"I'm Mia — your learning AI buddy (Stage {short_stage}). Chat or toss me a task."
+            return f"I'm Mia (Stage {short_stage})."
 
         if intent == "vent":
             lead = prefix or "Ugh, that sucks. "
-            return f"{lead}" + self._pick(["Wanna vent or fix it?", "Tell me what happened.", "One step at a time."], key)
+            return f"{lead}".strip()
+
+        skill_reply = ctx.get("skill_reply")
+        if skill_reply:
+            return f"{prefix}{skill_reply}"
 
         if "?" in user_prompt:
-            if facts:
-                return self._pick(["Good question. What's the goal?", "Not totally sure yet — tell me more?"], key)
-            return self._pick(["Not sure yet — tell me more?", "Good question. What do you think?", "Hmm, give me a little context?"], key)
+            return self._pick(["Not sure yet.", "Depends — got details?", "Hmm, tell me more."], key)
 
         if prefix:
-            return f"{prefix}What do you need?"
+            return prefix.strip()
 
-        return self._pick(
-            ["Gotcha. What's next?", "I'm listening — go on.", "Makes sense. Need me to do anything?", "Heard you."],
-            key,
-        )
+        return self._pick(["Got it.", "Heard.", "Makes sense.", "Okay."], key)
 
 
 class GeminiProvider(LLMProvider):

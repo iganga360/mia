@@ -1,30 +1,23 @@
 # Natural Chat & Merged Agent
 
-Mia chats in a **short, realistic, human texting style** while keeping her full **CoALA memory, emotion engine, safety gate, and device tools** active on every turn.
+Mia chats clean, short, and human—**no unsolicited suggestions, menus, or filler questions**—while keeping her full agent loop active underneath.
 
-## Highlights
+## Built-in Toggleable Skill Modes (`ON` / `OFF`)
 
-- Concise 1-line human replies (≤ 18 words offline) with contractions and natural warmth
-- Social-media & texting cue detection (`lol`, `lmao`, `fire`, `tysm`, `hru`, `oof`, `ugh`, `😂`, `🔥`, `😭`, `🙏`)
-- Word-boundary intent matching so normal words (`which`, `high`) never trigger false greetings
-- Natural memory recall (`I remember: you're Ganga, in Bengaluru.`) instead of raw triples
-- Same concise human persona injected into external LLM providers (`gemini`, `nvidia`, `openai`, `ollama`, `anthropic`)
+- **Web Search** (`web_search`)
+- **Social Media** (`social_media`)
+- **Reverse Engineering** (`reverse_engineering`)
+- **Coding & Systems** (`coding_systems`)
+- **Device & IoT** (`device_control`)
+- **Security & Safety** (`security_safety`)
+- **Writing & Design** (`writing_design`)
+- **Analytics & Strategy** (`analytics_strategy`)
 
-## Quick Examples
+## Strong Memory (`ON` / `OFF`)
 
-```text
-you> hey mia
-mia> Hey! What's up?
+- **ON (default):** saves personal facts, recalls context naturally, and builds long-term episodes.
+- **OFF:** pauses saving new personal facts and disables long-term recall in chat (existing memories stay untouched until switched back ON).
 
-you> My name is Ganga and I live in Bengaluru
-mia> Noted — name: Ganga, home city: Bengaluru.
+## Instagram-Style Mindset Graph (100% Local)
 
-you> hey!
-mia> Hey Ganga! Need anything?
-
-you> battery?
-mia> Battery is at 82% (charging).
-
-you> unlock front door
-mia> Need your okay first (cfm_...) — ...
-```
+Mia tracks ranked topic affinities (`0–100%`) using frequency, recency decay, message depth, and positive/negative reaction cues (`🔥`, `love`, `meh`, `ugh`). Fully visible and resettable in the **Mindset** tab or via `GET /api/interests` & `POST /api/interests/reset`.

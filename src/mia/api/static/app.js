@@ -1,7 +1,8 @@
 (() => {
   const stageNames = ["Prenatal", "Newborn", "Child", "Learner", "Partner"];
-  let currentTab = "facts";
+  let currentTab = "skill_cats";
   let killed = false;
+  let strongMem = true;
   let activeConfirmId = null;
 
   const $ = (id) => document.getElementById(id);
@@ -34,22 +35,25 @@
   }
 
   async function refreshAll() {
-    const [status, devData, memData, cfmData, auditData] = await Promise.all([
+    const [status, devData, memData, cfmData, auditData, prefsData, interestData] = await Promise.all([
       api("/api/status"),
       api("/api/devices"),
       api("/api/memory"),
       api("/api/confirmations"),
       api("/api/audit?limit=30"),
+      api("/api/preferences"),
+      api("/api/interests"),
     ]);
     renderStatus(status);
     renderDevices(devData.devices || []);
-    renderMemoryTab(memData, cfmData.pending || [], auditData.events || []);
+    renderMemoryTab(memData, cfmData.pending || [], auditData.events || [], prefsData.skills || [], interestData);
   }
 
   function renderStatus(s) {
     const g = s.growth;
     const m = s.mood;
     killed = Boolean(s.safety.kill_switch_active);
+    strongMem = s.strong_memory !== false;
 
     $("stageBadge").textContent = `Stage ${g.stage} · ${g.stage_name}`;
     $("moodBadge").textContent = `Mood: ${m.mood_label}`;
@@ -57,6 +61,11 @@
     $("xpText").textContent = `${g.experience_points} XP`;
     $("safetyState").textContent = killed ? "KILL SWITCH ACTIVE" : "Safety Armed";
     $("killBtn").textContent = killed ? "Resume Mia" : "Kill Switch";
+    const memBtn = $("strongMemBtn");
+    memBtn.textContent = strongMem ? "Strong Memory: ON" : "Strong Memory: OFF";
+    memBtn.setAttribute("aria-pressed", String(strongMem));
+    memBtn.classList.toggle("mem-on", strongMem);
+    memBtn.classList.toggle("mem-off", !strongMem);
     $("miaOrb").classList.toggle("killed", killed);
 
     const timeline = $("stageTimeline");
@@ -143,9 +152,71 @@
     });
   }
 
-  function renderMemoryTab(mem, pending, events) {
+  function renderMemoryTab(mem, pending, events, skillCats = [], interestData = {}) {
     const body = $("memoryBody");
     body.replaceChildren();
+
+    if (currentTab === "skill_cats") {
+      skillCats.forEach((sc) => {
+        const el = document.createElement("div");
+        el.className = "entry toggle-row";
+        const info = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = sc.label;
+        const desc = document.createElement("div");
+        desc.className = "desc";
+        desc.textContent = sc.description;
+        info.append(title, desc);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `pill-toggle${sc.enabled ? " on" : ""}`;
+        btn.textContent = sc.enabled ? "ON" : "OFF";
+        btn.addEventListener("click", async () => {
+          await api(`/api/preferences/skills/${sc.id}`, {
+            method: "POST",
+            body: JSON.stringify({ enabled: !sc.enabled }),
+          });
+          await refreshAll();
+        });
+        el.append(info, btn);
+        body.appendChild(el);
+      });
+      return;
+    }
+
+    if (currentTab === "mindset") {
+      const summary = document.createElement("div");
+      summary.className = "entry mindset-summary";
+      const txt = document.createElement("span");
+      const wants = (interestData.top_wants || []).join(", ") || "learning from your chats";
+      txt.textContent = `Style: ${interestData.style_preference || "short & clean"} · Energy: ${interestData.dominant_energy || "chill"} · Top: ${wants}`;
+      const resetBtn = document.createElement("button");
+      resetBtn.type = "button";
+      resetBtn.className = "pill-toggle";
+      resetBtn.textContent = "Reset";
+      resetBtn.addEventListener("click", async () => {
+        await api("/api/interests/reset", { method: "POST" });
+        await refreshAll();
+      });
+      summary.append(txt, resetBtn);
+      body.appendChild(summary);
+
+      (interestData.ranked_interests || []).forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "entry interest-row";
+        const name = document.createElement("span");
+        name.textContent = item.label;
+        const meter = document.createElement("meter");
+        meter.min = 0;
+        meter.max = 1;
+        meter.value = item.score;
+        const pct = document.createElement("span");
+        pct.textContent = `${Math.round(item.score * 100)}%`;
+        row.append(name, meter, pct);
+        body.appendChild(row);
+      });
+      return;
+    }
 
     if (currentTab === "facts") {
       const items = mem.facts_active || [];
@@ -244,8 +315,14 @@
     await sendMessage(text);
   });
 
-  document.querySelectorAll(".chip").forEach((chip) => {
-    chip.addEventListener("click", () => sendMessage(chip.dataset.msg));
+  $("strongMemBtn").addEventListener("click", async () => {
+    const res = await api("/api/preferences/strong-memory", {
+      method: "POST",
+      body: JSON.stringify({ enabled: !strongMem }),
+    });
+    strongMem = Boolean(res.strong_memory);
+    addMessage("mia", strongMem ? "Strong memory on." : "Strong memory off.", "Memory");
+    await refreshAll();
   });
 
   document.querySelectorAll(".tab").forEach((tab) => {
@@ -259,17 +336,18 @@
 
   $("sleepBtn").addEventListener("click", async () => {
     const r = await api("/api/sleep", { method: "POST" });
+    const stageShort = String(r.stage_after || "").split("(")[0].trim();
     addMessage(
       "mia",
-      `Sleep consolidation cycle #${r.cycle_number} finished. Reviewed ${r.episodes_reviewed}, pruned ${r.episodes_pruned}, crystallized ${r.skills_crystallized.length} skill(s). Stage: ${r.stage_after}.`,
-      r.promoted ? "★ Stage Promotion!" : "Consolidation",
+      `Slept & sorted — ${r.episodes_reviewed} reviewed, ${r.skills_crystallized.length} new skill(s). Now ${stageShort}.`,
+      r.promoted ? "★ Promoted" : "Sleep",
     );
     await refreshAll();
   });
 
   $("killBtn").addEventListener("click", async () => {
     await api(killed ? "/api/safety/resume" : "/api/safety/kill", { method: "POST" });
-    addMessage("mia", killed ? "Operations resumed by owner." : "EMERGENCY KILL SWITCH ACTIVATED — device actuations paused.");
+    addMessage("mia", killed ? "Resumed." : "Paused everything.");
     await refreshAll();
   });
 
@@ -289,10 +367,10 @@
           steps: [{ device_id: $("skillDevice").value, action: $("skillAction").value.trim(), params }],
         }),
       });
-      addMessage("mia", `Learned new skill '${$("skillName").value.trim()}'! Try saying '${$("skillTrigger").value.trim()}'.`, "ZPD Teaching");
+      addMessage("mia", `Saved skill '${$("skillName").value.trim()}'.`, "Skill");
       await refreshAll();
     } catch (err) {
-      addMessage("mia", `Could not save skill: ${err.message}`);
+      addMessage("mia", `Couldn't save skill: ${err.message}`);
     }
   });
 
@@ -305,11 +383,11 @@
     activeConfirmId = null;
     if (choice === "approve" || choice === "deny") {
       const res = await api(`/api/confirmations/${id}/${choice}`, { method: "POST" });
-      addMessage("mia", res.result?.message || res.message || `Confirmation ${choice}d.`, `Ticket ${id}`);
+      addMessage("mia", res.result?.message || res.message || `Done (${choice}).`, `Ticket ${id}`);
       await refreshAll();
     }
   });
 
-  addMessage("mia", "Hey! I'm Mia. Chat, teach me stuff, or ask me to handle a device.", "Ready");
+  addMessage("mia", "Hey. I'm Mia.", "Ready");
   refreshAll();
 })();

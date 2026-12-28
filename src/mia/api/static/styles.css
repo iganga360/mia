@@ -201,17 +201,6 @@ body {
   font: inherit;
 }
 
-.quick-prompts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.chip {
-  background: var(--surface-alt);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0.28rem 0.65rem;
-  font-size: 0.75rem;
-  cursor: pointer;
-}
-.chip:hover { border-color: var(--cyan); color: var(--cyan); }
 
 .btn {
   border: none;
@@ -289,6 +278,25 @@ body {
 .tab.active { color: var(--cyan); border-color: var(--cyan); }
 .tab-body { max-block-size: 260px; overflow-y: auto; scrollbar-gutter: stable; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.8rem; }
 .entry { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 0.55rem 0.7rem; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.toggle-row .desc { font-size: 0.72rem; color: var(--muted); }
+.pill-toggle {
+  border-radius: 999px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.pill-toggle.on { border-color: var(--emerald); color: var(--emerald); background: rgba(52, 211, 153, 0.12); }
+.btn.mem-on { border-color: var(--emerald); color: var(--emerald); }
+.btn.mem-off { border-color: var(--muted); color: var(--muted); }
+.interest-row { display: grid; grid-template-columns: 128px 1fr 40px; align-items: center; gap: 0.5rem; font-size: 0.76rem; }
+.interest-row meter { inline-size: 100%; }
+.mindset-summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: var(--muted); }
 
 /* Native modal dialogs per Modern Web Guidance */
 dialog {

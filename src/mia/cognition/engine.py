@@ -6,8 +6,10 @@ from typing import Any
 
 from mia.cognition.decision import DecisionPlanner
 from mia.cognition.emotion import EmotionEngine
+from mia.cognition.interest_graph import InterestGraphEngine
 from mia.cognition.language import LanguageEngine
 from mia.cognition.reflection import ReflectionEngine
+from mia.cognition.skills_catalog import SkillCategoryManager
 from mia.cognition.stages import STAGE_INFO, StageEngine
 from mia.config import MiaSettings
 from mia.devices.registry import DeviceRegistry
@@ -50,6 +52,8 @@ class MiaBrain:
         self.stages = StageEngine(self.store)
         self.emotion = EmotionEngine(self.store)
         self.language = LanguageEngine()
+        self.skill_catalog = SkillCategoryManager(self.store)
+        self.interests = InterestGraphEngine(self.store)
         self.planner = DecisionPlanner(
             self.memory,
             scaffold_threshold=self.settings.scaffold_confidence_threshold,
@@ -63,6 +67,22 @@ class MiaBrain:
     def close(self) -> None:
         self.store.close()
 
+    def is_strong_memory_enabled(self) -> bool:
+        val = self.store.get_state("strong_memory_enabled")
+        return True if val is None else bool(val)
+
+    def set_strong_memory(self, enabled: bool) -> bool:
+        flag = bool(enabled)
+        self.store.set_state("strong_memory_enabled", flag)
+        self.store.append_audit("preferences", "strong_memory_toggled", {"enabled": flag})
+        return flag
+
+    def preferences(self) -> dict[str, Any]:
+        return {
+            "strong_memory": self.is_strong_memory_enabled(),
+            "skills": self.skill_catalog.list_categories(),
+        }
+
     def status(self) -> dict[str, Any]:
         snap = self.stages.snapshot()
         return {
@@ -73,6 +93,9 @@ class MiaBrain:
             "memory": self.memory.stats(),
             "safety": self.safety.status(),
             "devices_count": len(self.registry.list_devices()),
+            "strong_memory": self.is_strong_memory_enabled(),
+            "enabled_skills": self.skill_catalog.enabled_ids(),
+            "mindset": self.interests.snapshot(),
         }
 
     def growth_snapshot(self) -> DevelopmentalSnapshot:
@@ -176,22 +199,35 @@ class MiaBrain:
         parsed = self.language.parse(text)
         user_affect = self.emotion.detect_user_affect(text)
 
+        strong_mem = self.is_strong_memory_enabled()
+        matched_skills = self.skill_catalog.match(text, include_disabled=False)
+        all_matched_skills = self.skill_catalog.match(text, include_disabled=True)
+
+        # Update local-first Instagram-style user mindset & interest affinities.
+        mindset = self.interests.observe(
+            text,
+            matched_categories=all_matched_skills,
+            affect=user_affect,
+            strong_memory=strong_mem,
+        )
+
         # Retrieve episodic & semantic context (CoALA Retrieve)
-        recalled_eps = self.memory.recall_episodes(text, affect=user_affect, limit=4, touch=True)
-        recalled_facts_objs = self.memory.recall_facts(text, limit=5)
+        recalled_eps = self.memory.recall_episodes(text, affect=user_affect, limit=4, touch=strong_mem) if strong_mem else []
+        recalled_facts_objs = self.memory.recall_facts(text, limit=5) if strong_mem else []
         recalled_facts = [f"{t.subject} {t.predicate.replace('_', ' ')} {t.object}" for t in recalled_facts_objs]
 
-        # Record any immediately stated personal facts into bi-temporal semantic memory.
+        # Record any immediately stated personal facts when strong memory is ON.
         learned_facts: list[str] = []
-        for fact in parsed.candidate_facts:
-            triple, superseded = self.memory.upsert_fact(
-                fact["subject"],
-                fact["predicate"],
-                str(fact["object"]),
-                confidence=float(fact.get("confidence", 0.85)),
-            )
-            tag = " (updated)" if superseded else ""
-            learned_facts.append(f"{triple.subject} {triple.predicate.replace('_', ' ')} = {triple.object}{tag}")
+        if strong_mem:
+            for fact in parsed.candidate_facts:
+                triple, superseded = self.memory.upsert_fact(
+                    fact["subject"],
+                    fact["predicate"],
+                    str(fact["object"]),
+                    confidence=float(fact.get("confidence", 0.85)),
+                )
+                tag = " (updated)" if superseded else ""
+                learned_facts.append(f"{triple.subject} {triple.predicate.replace('_', ' ')} = {triple.object}{tag}")
 
         # Plan (CoALA Reason & Select)
         plan = self.planner.plan(parsed, stage_before)
@@ -230,7 +266,9 @@ class MiaBrain:
             )
 
         elif plan.mode == "recall":
-            if recalled_facts_objs:
+            if not strong_mem:
+                reply = f"{tone_prefix}Strong memory is off right now."
+            elif recalled_facts_objs:
                 bits: list[str] = []
                 for t in recalled_facts_objs[:5]:
                     if t.predicate == "name":
@@ -247,7 +285,7 @@ class MiaBrain:
                         bits.append(f"{t.subject} {t.predicate.replace('_', ' ')} {t.object}")
                 reply = f"{tone_prefix}I remember: " + ", ".join(bits) + "."
             else:
-                reply = f"{tone_prefix}Blank slate so far — tell me your name or vibe?"
+                reply = f"{tone_prefix}Nothing saved yet."
 
         elif plan.mode == "list_devices":
             devs = self.registry.list_devices()
@@ -255,12 +293,15 @@ class MiaBrain:
             reply = f"{tone_prefix}{len(devs)} online: " + ", ".join(names) + "."
 
         elif plan.mode == "learn":
-            name_fact = next((f["object"] for f in parsed.candidate_facts if f.get("predicate") == "name"), None)
-            if name_fact and len(parsed.candidate_facts) == 1:
-                reply = f"{tone_prefix}Nice to meet you, {name_fact}! Got it."
+            if not strong_mem:
+                reply = f"{tone_prefix}Got it (not saved — strong memory is off)."
             else:
-                bits = [f"{f['predicate'].replace('_', ' ')}: {f['object']}" for f in parsed.candidate_facts]
-                reply = f"{tone_prefix}Noted — " + ", ".join(bits) + "."
+                name_fact = next((f["object"] for f in parsed.candidate_facts if f.get("predicate") == "name"), None)
+                if name_fact and len(parsed.candidate_facts) == 1:
+                    reply = f"{tone_prefix}Nice to meet you, {name_fact}."
+                else:
+                    bits = [f"{f['predicate'].replace('_', ' ')}: {f['object']}" for f in parsed.candidate_facts]
+                    reply = f"{tone_prefix}Saved — " + ", ".join(bits) + "."
 
         elif plan.mode == "execute":
             msgs: list[str] = []
@@ -311,16 +352,28 @@ class MiaBrain:
             reply = f"{tone_prefix}{plan.scaffold_prompt}"
 
         else:
-            known_name = next(
-                (t.object for t in self.store.list_triples(include_invalidated=False) if t.predicate == "name"),
-                None,
+            known_name = (
+                next(
+                    (t.object for t in self.store.list_triples(include_invalidated=False) if t.predicate == "name"),
+                    None,
+                )
+                if strong_mem
+                else None
             )
+            disabled_hit = next((c for c in all_matched_skills if c not in matched_skills), None)
+            skill_reply = matched_skills[0].short_reply if matched_skills else None
+            if skill_reply is None and disabled_hit is not None and parsed.intent == "conversation":
+                skill_reply = f"{disabled_hit.label} mode is off."
+
+            top_wants = ", ".join(mindset.get("top_wants") or []) or "general"
+            enabled_names = ", ".join(self.skill_catalog.enabled_ids()) or "none"
             system_prompt = (
-                f"You are Mia, talking like a real human over chat: warm, natural, casual, and very short (1-2 brief sentences max). "
-                f"Use contractions, react naturally, skip robotic disclaimers or walls of text. "
-                f"Stage: {stage_before.stage_name}. Mood: {self.emotion.current_mood().mood_label}. "
-                f"Match {parsed.language_name} when appropriate. "
-                f"Known facts: {', '.join(recalled_facts) or 'none yet'}."
+                f"You are Mia. Talk like a real human: natural, short, simple, direct. "
+                f"Do NOT add unsolicited suggestions, menus, or filler questions. "
+                f"Style: {mindset.get('style_preference')}. Top user interests: {top_wants}. "
+                f"Active skills: {enabled_names}. Strong memory: {'ON' if strong_mem else 'OFF'}. "
+                f"Mood: {self.emotion.current_mood().mood_label}. Language: {parsed.language_name}. "
+                f"Known facts: {', '.join(recalled_facts) or 'none'}."
             )
             try:
                 reply = await self.llm.generate(
@@ -335,6 +388,8 @@ class MiaBrain:
                         "tone_prefix": tone_prefix,
                         "greeting": self.language.greeting(parsed.language),
                         "intent": parsed.intent,
+                        "skill_reply": skill_reply,
+                        "mindset": mindset,
                     },
                 )
             except Exception as exc:  # noqa: BLE001 — graceful offline fallback

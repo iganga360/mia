@@ -22,6 +22,7 @@
         <span class="pill" id="stageBadge">Stage 1 · Newborn</span>
         <span class="pill mood-pill" id="moodBadge">Mood: calm</span>
         <span class="pill provider-pill" id="providerBadge">Brain: local</span>
+        <button type="button" class="btn secondary" id="strongMemBtn" aria-pressed="true">Strong Memory: ON</button>
         <button type="button" class="btn secondary" id="sleepBtn">Sleep Consolidate</button>
         <button type="button" class="btn secondary" id="teachOpenBtn">Teach Skill</button>
         <button type="button" class="btn danger" id="killBtn">Kill Switch</button>
@@ -31,8 +32,8 @@
     <main class="hud-grid">
       <section class="panel chat-panel" aria-labelledby="chatHeading">
         <div class="panel-head">
-          <h2 id="chatHeading">Live Dialogue &amp; Thought Trace</h2>
-          <span class="hint" id="langHint">25+ languages · Indic ready</span>
+          <h2 id="chatHeading">Live Dialogue</h2>
+          <span class="hint" id="langHint">Clean &amp; simple</span>
         </div>
         <div class="chat-feed" id="chatFeed" role="log" aria-live="polite"></div>
         <form class="chat-form" id="chatForm">
@@ -40,22 +41,12 @@
             type="text"
             id="chatInput"
             name="message"
-            placeholder="Talk in English, ಕನ್ನಡ, हिन्दी, Español... or command a device"
+            placeholder="Message Mia..."
             autocomplete="off"
             required
           />
           <button type="submit" class="btn primary">Send</button>
         </form>
-        <div class="quick-prompts">
-          <button type="button" class="chip" data-msg="hey mia">hey mia</button>
-          <button type="button" class="chip" data-msg="how's it going?">how's it going?</button>
-          <button type="button" class="chip" data-msg="My name is Ganga and I live in Bengaluru">Intro</button>
-          <button type="button" class="chip" data-msg="ನಮಸ್ಕಾರ ಮಿಯಾ">ಕನ್ನಡ</button>
-          <button type="button" class="chip" data-msg="battery?">battery?</button>
-          <button type="button" class="chip" data-msg="lights on">lights on</button>
-          <button type="button" class="chip" data-msg="what do you remember?">recall</button>
-          <button type="button" class="chip" data-msg="unlock front door">safety gate</button>
-        </div>
       </section>
 
       <section class="panel growth-panel" aria-labelledby="growthHeading">
@@ -88,14 +79,16 @@
 
       <section class="panel memory-panel" aria-labelledby="memoryHeading">
         <div class="panel-head">
-          <h2 id="memoryHeading">CoALA 4-Tier Memory &amp; Safety</h2>
+          <h2 id="memoryHeading">Memory, Skills &amp; Mindset</h2>
           <span class="hint" id="safetyState">Safety Armed</span>
         </div>
         <div class="tabs" role="tablist">
-          <button type="button" class="tab active" data-tab="facts">Semantic Facts</button>
-          <button type="button" class="tab" data-tab="skills">Skills</button>
-          <button type="button" class="tab" data-tab="confirm">Confirmations</button>
-          <button type="button" class="tab" data-tab="audit">Audit Log</button>
+          <button type="button" class="tab active" data-tab="skill_cats">Skill Modes</button>
+          <button type="button" class="tab" data-tab="mindset">Mindset</button>
+          <button type="button" class="tab" data-tab="facts">Facts</button>
+          <button type="button" class="tab" data-tab="skills">Taught</button>
+          <button type="button" class="tab" data-tab="confirm">Safety</button>
+          <button type="button" class="tab" data-tab="audit">Audit</button>
         </div>
         <div class="tab-body" id="memoryBody"></div>
       </section>

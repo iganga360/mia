@@ -189,6 +189,31 @@ def create_app(settings: MiaSettings | None = None) -> FastAPI:
     async def audit(limit: int = 50) -> dict[str, Any]:
         return {"events": brain.store.list_audit(limit=min(limit, 200))}
 
+    @app.get("/api/preferences", dependencies=[Depends(verify_token)])
+    async def preferences() -> dict[str, Any]:
+        return brain.preferences()
+
+    @app.post("/api/preferences/strong-memory", dependencies=[Depends(verify_token)])
+    async def set_strong_memory(payload: dict[str, Any]) -> dict[str, Any]:
+        enabled = bool(payload.get("enabled", True))
+        return {"strong_memory": brain.set_strong_memory(enabled)}
+
+    @app.post("/api/preferences/skills/{skill_id}", dependencies=[Depends(verify_token)])
+    async def toggle_skill(skill_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        enabled = bool(payload.get("enabled", True))
+        updated = brain.skill_catalog.set_enabled(skill_id, enabled)
+        if updated is None:
+            raise HTTPException(status_code=404, detail=f"Unknown skill category: {skill_id}")
+        return updated
+
+    @app.get("/api/interests", dependencies=[Depends(verify_token)])
+    async def interests() -> dict[str, Any]:
+        return brain.interests.snapshot()
+
+    @app.post("/api/interests/reset", dependencies=[Depends(verify_token)])
+    async def reset_interests() -> dict[str, Any]:
+        return brain.interests.reset()
+
     def _status_payload() -> dict[str, Any]:
         payload = brain.status()
         payload["connected_companions"] = companion_hub.connected_ids()
