@@ -27,7 +27,7 @@ jobs:
         run: |
           mkdir -p _site/assets
           cp -r site/* _site/
-          cp assets/mia-banner.png assets/mia-showcase.png assets/mia-logo.png assets/mia-icon.png assets/mia-poster.png assets/mia-poster.pdf _site/assets/
+          cp assets/mia-banner.png assets/mia-showcase.png assets/mia-logo.png assets/mia-icon.png assets/mia-poster.png assets/mia-poster.pdf assets/reel-*.jpg _site/assets/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
