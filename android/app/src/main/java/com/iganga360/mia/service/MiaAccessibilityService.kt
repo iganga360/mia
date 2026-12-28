@@ -10,9 +10,8 @@ import android.view.accessibility.AccessibilityNodeInfo
 /**
  * User-consented AccessibilityService giving Mia safe screen perception & control:
  * - Read visible UI node tree summaries
- * - Global actions (Home, Back, Recents)
- * - Gesture taps & text entry into focused fields
- * All high-impact operations remain gated by Mia's server-side 4-tier SafetyPolicyGate.
+ * - Global actions (Home, Back, Recents, Notifications)
+ * - Gesture taps, swipes & text entry into focused fields
  */
 class MiaAccessibilityService : AccessibilityService() {
 
@@ -22,7 +21,7 @@ class MiaAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        // Intentionally lightweight; events are sampled only when requested by the owner.
+        // Sampled on demand only when owner/Mia requests perception.
     }
 
     override fun onInterrupt() {
@@ -54,9 +53,20 @@ class MiaAccessibilityService : AccessibilityService() {
     }
 
     fun tap(x: Float, y: Float, durationMs: Long = 80L): Boolean {
-        if (x < 0f || y < 0f) return false
+        if (x < 0f || y < 0f || x > 10_000f || y > 10_000f) return false
         val path = Path().apply { moveTo(x, y) }
-        val stroke = GestureDescription.StrokeDescription(path, 0L, durationMs)
+        val stroke = GestureDescription.StrokeDescription(path, 0L, durationMs.coerceIn(20L, 1_000L))
+        return dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), null, null)
+    }
+
+    fun swipe(x1: Float, y1: Float, x2: Float, y2: Float, durationMs: Long = 300L): Boolean {
+        if (x1 < 0f || y1 < 0f || x2 < 0f || y2 < 0f) return false
+        if (x1 > 10_000f || y1 > 10_000f || x2 > 10_000f || y2 > 10_000f) return false
+        val path = Path().apply {
+            moveTo(x1, y1)
+            lineTo(x2, y2)
+        }
+        val stroke = GestureDescription.StrokeDescription(path, 0L, durationMs.coerceIn(80L, 2_000L))
         return dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), null, null)
     }
 
