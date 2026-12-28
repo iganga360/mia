@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mia Companion</string>
+    <string name="accessibility_service_label">Mia Device Control</string>
+    <string name="accessibility_service_desc">Lets Mia inspect screen elements and perform user-approved taps, scrolls, and navigation when connected to your Mia brain.</string>
+    <string name="notification_listener_label">Mia Notification Context</string>
+</resources>
