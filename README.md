@@ -18,6 +18,12 @@
   <img src="https://img.shields.io/badge/License-MIT-white?style=flat-square" alt="MIT License" />
 </p>
 
+<p align="center">
+  <strong>Live Site:</strong> <a href="https://iganga360.github.io/mia/">https://iganga360.github.io/mia/</a> ·
+  <strong>Latest Release:</strong> <a href="https://github.com/iganga360/mia/releases/tag/v1.1.0">v1.1.0</a> ·
+  <strong>Coordination:</strong> <a href="COORDINATION.md">COORDINATION.md</a>
+</p>
+
 ---
 
 ## Why Mia?

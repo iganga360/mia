@@ -30,8 +30,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Check Command Center JS syntax
-        run: node --check src/mia/api/static/app.js
+      - name: Check Command Center & Landing Page JS syntax
+        run: |
+          node --check src/mia/api/static/app.js
+          node --check site/app.js
 
   android:
     runs-on: ubuntu-latest

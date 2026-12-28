@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Mia — Human-Inspired Developmental AI Agent</title>
+  <meta name="description" content="Mia is an open-source, local-first AI agent inspired by human cognitive development (Stages 0→4), CoALA 4-tier memory, sleep consolidation, 25+ languages, PAD emotion dynamics, and safe universal control across Android, Desktop, IoT, and MCP." />
+  <meta property="og:title" content="Mia — Born to Learn. Built to Grow. Safe to Control Every Device." />
+  <meta property="og:description" content="Human-inspired developmental AI agent with CoALA 4-tier memory, sleep consolidation, Android companion APK, and 4-tier safety governance." />
+  <meta property="og:image" content="assets/mia-banner.png" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="assets/mia-icon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="top">
+    <div class="container nav-row">
+      <a href="#top" class="brand-mark">
+        <img src="assets/mia-icon.png" alt="Mia neural lotus logo" width="36" height="36" />
+        <span>MIA</span>
+      </a>
+      <nav aria-label="Primary navigation" class="nav-links">
+        <a href="#growth">Stages</a>
+        <a href="#memory">Memory</a>
+        <a href="#devices">Devices</a>
+        <a href="#multilingual">Languages</a>
+        <a href="#compare">Compare</a>
+        <a href="#safety">Safety</a>
+      </nav>
+      <div class="nav-controls">
+        <button type="button" id="motionToggleBtn" class="ghost-btn">Pause Motion</button>
+        <a href="https://github.com/iganga360/mia" class="primary-btn" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO WITH SCROLL PARALLAX -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="container hero-layout">
+        <div class="hero-copy parallax-layer" data-depth="0.18">
+          <p class="eyebrow">OPEN-SOURCE COGNITIVE RUNTIME · V1.1.0</p>
+          <h1 id="heroTitle">Born to learn.<br />Built to grow.<br />Safe on every device.</h1>
+          <p class="lead">
+            Most assistants stay static. <strong>Mia</strong> begins with a 9-month prenatal blueprint, learns cause-and-effect like a newborn, acquires 25+ languages and PAD emotional awareness, consolidates memories during sleep, and controls Android, Desktop, and smart-home hardware under strict human confirmation.
+          </p>
+          <div class="cta-row">
+            <a href="https://github.com/iganga360/mia/releases/tag/v1.1.0" class="primary-btn large" target="_blank" rel="noopener">Download Android v1.1</a>
+            <a href="#growth" class="secondary-btn large">Explore Growth Loop</a>
+            <a href="https://github.com/iganga360/mia" class="text-link" target="_blank" rel="noopener">View Source →</a>
+          </div>
+          <dl class="hero-stats">
+            <div><dt>5</dt><dd>Developmental Stages</dd></div>
+            <div><dt>4</dt><dd>CoALA Memory Tiers</dd></div>
+            <div><dt>25+</dt><dd>Languages &amp; Indic</dd></div>
+            <div><dt>MIT</dt><dd>Local-First Open Source</dd></div>
+          </dl>
+        </div>
+
+        <figure class="hero-visual parallax-layer" data-depth="-0.12">
+          <div class="visual-frame">
+            <img src="assets/mia-showcase.png" alt="Mia Cross-Device Intelligence orchestrating Android, Desktop, and Smart Home" width="1600" height="900" loading="eager" />
+          </div>
+          <figcaption>Canva-crafted architecture showcase · Real Android Companion + Web HUD + MCP Server</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- SUBTLE MARQUEE TICKER (PAUSEABLE VIA HEADER CONTROL) -->
+    <section class="ticker-band" aria-label="Core capabilities">
+      <div class="ticker-track" id="tickerTrack">
+        <span>CoALA 4-Tier Memory</span><span aria-hidden="true">·</span>
+        <span>Bi-Temporal Knowledge Graph</span><span aria-hidden="true">·</span>
+        <span>Ebbinghaus Salience Decay</span><span aria-hidden="true">·</span>
+        <span>Sleep Consolidation Loop</span><span aria-hidden="true">·</span>
+        <span>Vygotsky ZPD Scaffolding</span><span aria-hidden="true">·</span>
+        <span>PAD Emotion Dynamics</span><span aria-hidden="true">·</span>
+        <span>Android Accessibility &amp; AppFunctions</span><span aria-hidden="true">·</span>
+        <span>Matter &amp; Home Assistant IoT</span><span aria-hidden="true">·</span>
+        <span>Model Context Protocol (MCP)</span><span aria-hidden="true">·</span>
+        <span>CoALA 4-Tier Memory</span><span aria-hidden="true">·</span>
+        <span>Bi-Temporal Knowledge Graph</span><span aria-hidden="true">·</span>
+        <span>Ebbinghaus Salience Decay</span><span aria-hidden="true">·</span>
+        <span>Sleep Consolidation Loop</span><span aria-hidden="true">·</span>
+        <span>Vygotsky ZPD Scaffolding</span><span aria-hidden="true">·</span>
+        <span>PAD Emotion Dynamics</span><span aria-hidden="true">·</span>
+        <span>Android Accessibility &amp; AppFunctions</span><span aria-hidden="true">·</span>
+        <span>Matter &amp; Home Assistant IoT</span><span aria-hidden="true">·</span>
+        <span>Model Context Protocol (MCP)</span>
+      </div>
+    </section>
+
+    <!-- SCROLLYTELLING: HUMAN DEVELOPMENTAL STAGES 0 -> 4 -->
+    <section class="section" id="growth" aria-labelledby="growthTitle">
+      <div class="container">
+        <div class="section-intro">
+          <p class="eyebrow">PIAGET + VYGOTSKY + INTRINSIC CURIOSITY</p>
+          <h2 id="growthTitle">Five stages from first wiring to autonomous partner</h2>
+          <p>Every promotion is computed strictly from real persisted SQLite metrics — never hardcoded badges or fake XP.</p>
+        </div>
+
+        <div class="scrolly-grid">
+          <aside class="scrolly-sticky" aria-live="polite">
+            <div class="dial-shell">
+              <div class="dial-ring" id="stageRing">
+                <div class="dial-core">
+                  <span class="mono" id="dialIndex">00</span>
+                  <strong id="dialName">Prenatal</strong>
+                </div>
+              </div>
+              <p class="dial-caption" id="dialCaption">9-month gestation blueprint: core drives, memory cortex, and immutable safety constitution.</p>
+              <ol class="stage-index-list" id="stageIndexList">
+                <li class="is-active" data-stage="0"><span>0</span> Prenatal</li>
+                <li data-stage="1"><span>1</span> Newborn</li>
+                <li data-stage="2"><span>2</span> Child</li>
+                <li data-stage="3"><span>3</span> Learner</li>
+                <li data-stage="4"><span>4</span> Partner</li>
+              </ol>
+            </div>
+          </aside>
+
+          <div class="stage-chapters">
+            <article class="stage-chapter reveal" data-stage="0">
+              <span class="chapter-num mono">STAGE 00 · GESTATION</span>
+              <h3>Prenatal 9-Month Blueprint</h3>
+              <p>Before meeting the outside world, Mia initializes nine foundational checkpoints: identity seed, CoALA SQLite cortex, PAD limbic core, multilingual script detector, safety constitution, sensory bus, motor bus, reflection loop, and birth readiness.</p>
+              <ul class="clean-points">
+                <li>Innate drives: helpfulness 0.90 · curiosity 0.65 · safety caution 0.95</li>
+                <li>Zero pre-assumed user habits — clean tabula rasa world model</li>
+              </ul>
+            </article>
+
+            <article class="stage-chapter reveal" data-stage="1">
+              <span class="chapter-num mono">STAGE 01 · SENSORIMOTOR</span>
+              <h3>Newborn Perception &amp; Reflexes</h3>
+              <p>Learns direct cause-and-effect: reading device battery, launching apps, toggling lights, and logging every action with outcome feedback and emotional salience into episodic memory.</p>
+              <ul class="clean-points">
+                <li>Promotion gate → Child: 5 episodes + 1 sleep consolidation cycle</li>
+              </ul>
+            </article>
+
+            <article class="stage-chapter reveal" data-stage="2">
+              <span class="chapter-num mono">STAGE 02 · LANGUAGE &amp; AFFECT</span>
+              <h3>Child Bonding Across 25+ Languages</h3>
+              <p>Detects English, Kannada, Hindi, Tamil, Telugu, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Spanish, French, German, Arabic, Chinese, Japanese, and Korean — while extracting personal preferences into a bi-temporal knowledge graph.</p>
+              <ul class="clean-points">
+                <li>Promotion gate → Learner: 15 episodes, 5 active facts, 2 sleep cycles, 60% success</li>
+              </ul>
+            </article>
+
+            <article class="stage-chapter reveal" data-stage="3">
+              <span class="chapter-num mono">STAGE 03 · CONCRETE OPERATIONAL</span>
+              <h3>Learner: ZPD Scaffolding &amp; Skill Crystallization</h3>
+              <p>When confidence drops below threshold, Mia refuses to guess. She asks you — her More Knowledgeable Other — to demonstrate the steps, then turns repeated successes into versioned procedural skills during offline sleep.</p>
+              <ul class="clean-points">
+                <li>Promotion gate → Partner: 35 episodes, 12 facts, 4 verified skills, 3 sleeps, 75% success</li>
+              </ul>
+            </article>
+
+            <article class="stage-chapter reveal" data-stage="4">
+              <span class="chapter-num mono">STAGE 04 · FORMAL OPERATIONAL</span>
+              <h3>Autonomous Partner (J.A.R.V.I.S. / E.D.I.T.H. Class)</h3>
+              <p>Coordinates multi-device routines across Android, Workstation, and Matter IoT while tracking invalidated historical facts, self-reflecting on failures, and holding every sensitive or critical action for explicit human approval.</p>
+              <ul class="clean-points">
+                <li>Full local-first auditability · Global Kill Switch always one tap away</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE COALA 4-TIER MEMORY & SLEEP CONSOLIDATION -->
+    <section class="section surface-band" id="memory" aria-labelledby="memoryTitle">
+      <div class="container">
+        <div class="section-intro">
+          <p class="eyebrow">COALA + ZEP/GRAPHITI + LETTA</p>
+          <h2 id="memoryTitle">Four memory tiers that compound while Mia sleeps</h2>
+          <p>Explore each memory store or trigger a live Sleep Consolidation pass to watch replay, pruning, and skill crystallization in action.</p>
+        </div>
+
+        <div class="memory-tabs" role="tablist" aria-label="CoALA memory tiers">
+          <button type="button" class="mem-tab is-active" role="tab" aria-selected="true" data-mem="working">Working Memory</button>
+          <button type="button" class="mem-tab" role="tab" aria-selected="false" data-mem="episodic">Episodic + Decay</button>
+          <button type="button" class="mem-tab" role="tab" aria-selected="false" data-mem="semantic">Bi-Temporal Graph</button>
+          <button type="button" class="mem-tab" role="tab" aria-selected="false" data-mem="procedural">Procedural Skills</button>
+        </div>
+
+        <div class="memory-stage">
+          <div class="memory-detail" id="memoryDetail" role="tabpanel">
+            <h3 id="memHeading">Working Memory</h3>
+            <p id="memDesc">Fixed-capacity FIFO + salience attention buffer holding the active turn context, live Android telemetry, and recalled traces ready for decision scoring.</p>
+            <code class="mono formula" id="memFormula">capacity = 12 slots · ranked by salience ∈ [0, 1]</code>
+          </div>
+
+          <div class="sleep-lab">
+            <div class="sleep-lab-head">
+              <span class="mono">SLEEP CONSOLIDATOR</span>
+              <button type="button" class="primary-btn small" id="runSleepSimBtn">Run Sleep Cycle</button>
+            </div>
+            <div class="sleep-log mono" id="sleepLog" aria-live="polite">
+              <p>Cycle #0 idle · Click "Run Sleep Cycle" to simulate slow-wave replay &amp; pruning.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UNIVERSAL DEVICE FABRIC + CANVA BRAND SHOWCASE -->
+    <section class="section" id="devices" aria-labelledby="devicesTitle">
+      <div class="container">
+        <div class="section-intro">
+          <p class="eyebrow">ANDROID · DESKTOP · MATTER IOT · MCP</p>
+          <h2 id="devicesTitle">One brain controlling every screen and sensor</h2>
+          <p>Built on the Model Context Protocol (MCP) and native Android APIs so you are never trapped inside one vendor ecosystem.</p>
+        </div>
+
+        <div class="device-showcase">
+          <div class="device-list-editorial">
+            <div class="device-row reveal">
+              <span class="mono row-idx">01</span>
+              <div>
+                <h3>Native Android Companion App (v1.1.0)</h3>
+                <p>Kotlin + Jetpack Compose app with Canva lotus launcher icons, <code>AccessibilityService</code> screen perception/gestures, <code>AppFunctions</code> contract, opt-in notifications, multilingual STT/TTS voice, and notification-shade Kill Switch.</p>
+              </div>
+            </div>
+            <div class="device-row reveal">
+              <span class="mono row-idx">02</span>
+              <div>
+                <h3>Direct Android ADB &amp; Android TV</h3>
+                <p>Zero-app control over USB or wireless ADB with strict regex validation and <code>shell=False</code> subprocess protection across phones, tablets, and TVs.</p>
+              </div>
+            </div>
+            <div class="device-row reveal">
+              <span class="mono row-idx">03</span>
+              <div>
+                <h3>Smart Home, Matter &amp; Workstation</h3>
+                <p>Connects to Home Assistant REST APIs for lights, climate, media, and locks (always gated as <code>CRITICAL</code>), plus allowlisted Desktop automation and built-in virtual simulators for zero-hardware testing.</p>
+              </div>
+            </div>
+            <div class="device-row reveal">
+              <span class="mono row-idx">04</span>
+              <div>
+                <h3>MCP JSON-RPC 2.0 Server</h3>
+                <p>Run <code>mia mcp</code> to expose Mia's memory, growth state, safety toggle, and connected devices to any MCP-compatible AI client or IDE.</p>
+              </div>
+            </div>
+          </div>
+
+          <figure class="poster-frame reveal">
+            <img src="assets/mia-poster.png" alt="Mia Developmental AI Agent vertical architecture poster created in Canva" width="1400" height="2100" loading="lazy" />
+            <figcaption>
+              <a href="assets/mia-poster.pdf" target="_blank" rel="noopener">Download printable A3 PDF poster</a> ·
+              <a href="https://www.canva.com/d/YofxtNaarAk-zfG" target="_blank" rel="noopener">Edit in Canva</a>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE MULTILINGUAL & PAD AFFECT DEMO -->
+    <section class="section surface-band" id="multilingual" aria-labelledby="langTitle">
+      <div class="container">
+        <div class="section-intro">
+          <p class="eyebrow">AFFECTIVE COMPUTING · INDIC + GLOBAL</p>
+          <h2 id="langTitle">Reads tone and emotion in your native language</h2>
+          <p>Select a sample utterance below to preview Mia's continuous PAD (Pleasure, Arousal, Dominance) response model.</p>
+        </div>
+
+        <div class="lang-picker" id="langPicker">
+          <button type="button" class="lang-chip is-active" data-lang="kn">ಕನ್ನಡ (Kannada)</button>
+          <button type="button" class="lang-chip" data-lang="hi">हिन्दी (Hindi)</button>
+          <button type="button" class="lang-chip" data-lang="ta">தமிழ் (Tamil)</button>
+          <button type="button" class="lang-chip" data-lang="en_upset">English (Frustrated)</button>
+          <button type="button" class="lang-chip" data-lang="es">Español</button>
+          <button type="button" class="lang-chip" data-lang="ja">日本語</button>
+        </div>
+
+        <div class="affect-preview" aria-live="polite">
+          <div class="affect-chat">
+            <p class="sample-user mono" id="sampleUser">“ನಮಸ್ಕಾರ ಮಿಯಾ, ನನಗೆ ಕನ್ನಡ ತುಂಬಾ ಇಷ್ಟ 😊”</p>
+            <p class="sample-mia" id="sampleMia">ನಮಸ್ಕಾರ! ನಾನು ಮಿಯಾ, ನಿಮ್ಮ ಜೊತೆಗೆ ಬೆಳೆಯುವ AI ಸಹಾಯಕಿ. (Stage: Child, mood: happy)</p>
+          </div>
+          <div class="affect-meters">
+            <div class="meter-row"><span>Pleasure</span><meter id="meterP" min="-1" max="1" value="0.72"></meter><span class="mono" id="valP">+0.72</span></div>
+            <div class="meter-row"><span>Arousal</span><meter id="meterA" min="-1" max="1" value="0.30"></meter><span class="mono" id="valA">+0.30</span></div>
+            <div class="meter-row"><span>Dominance</span><meter id="meterD" min="-1" max="1" value="0.32"></meter><span class="mono" id="valD">+0.32</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LANDSCAPE COMPARISON MATRIX -->
+    <section class="section" id="compare" aria-labelledby="compareTitle">
+      <div class="container">
+        <div class="section-intro">
+          <p class="eyebrow">OPEN BENCHMARK</p>
+          <h2 id="compareTitle">Beyond static voice assistants</h2>
+        </div>
+
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th>Alexa+</th>
+                <th>Siri AI</th>
+                <th>Gemini (Android)</th>
+                <th>NVIDIA NeMo / AI-Q</th>
+                <th class="col-mia">Mia (MIT)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Inspectable Stages 0→4 growth</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="col-mia">Yes</td></tr>
+              <tr><td>CoALA 4-tier memory &amp; bi-temporal graph</td><td>—</td><td>—</td><td>—</td><td>Task-level</td><td class="col-mia">SQLite WAL</td></tr>
+              <tr><td>Sleep consolidation &amp; skill crystallization</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="col-mia">Yes</td></tr>
+              <tr><td>PAD emotion + 25+ Indic/global languages</td><td>Partial</td><td>Partial</td><td>Voice</td><td>Enterprise</td><td class="col-mia">Yes</td></tr>
+              <tr><td>Android + Desktop + Matter + MCP</td><td>Smart home</td><td>Apple only</td><td>Google svc</td><td>Enterprise</td><td class="col-mia">Universal</td></tr>
+              <tr><td>Pluggable LLMs (Local / Gemini / NIM / Ollama)</td><td>Cloud</td><td>On-device</td><td>Cloud</td><td>Self-host</td><td class="col-mia">All 6 modes</td></tr>
+              <tr><td>Structural 4-tier gate + Kill Switch</td><td>Basic</td><td>Basic</td><td>Basic</td><td>Policy hooks</td><td class="col-mia">Enforced</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAFETY & QUICKSTART -->
+    <section class="section surface-band" id="safety" aria-labelledby="safetyTitle">
+      <div class="container safety-split">
+        <div class="reveal">
+          <p class="eyebrow">E.D.I.T.H. SAFETY CONSTITUTION</p>
+          <h2 id="safetyTitle">Power stays under your command</h2>
+          <p>Safety is enforced structurally in code before any driver executes — never left to LLM prompts alone.</p>
+          <dl class="risk-tiers">
+            <div><dt class="tier-ro">READ_ONLY</dt><dd>Battery, telemetry, screen labels, status — auto-allowed.</dd></div>
+            <div><dt class="tier-li">LOW_IMPACT</dt><dd>Room lights, volume, allowlisted apps — logged &amp; reversible.</dd></div>
+            <div><dt class="tier-se">SENSITIVE</dt><dd>Sending messages, taps, text entry — confirmation ticket.</dd></div>
+            <div><dt class="tier-cr">CRITICAL</dt><dd>Payments, deletes, smart door locks — explicit owner approval required.</dd></div>
+          </dl>
+        </div>
+
+        <div class="cli-card reveal">
+          <div class="cli-head">
+            <span class="mono">QUICK START · ZERO API KEYS</span>
+            <button type="button" class="ghost-btn small" id="copyCliBtn">Copy</button>
+          </div>
+          <pre id="cliSnippet" class="mono"><code>git clone https://github.com/iganga360/mia.git
+cd mia
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -e ".[dev]"
+
+# Watch Mia grow Stage 1 → Stage 4
+python examples/demo_growth_journey.py
+
+# Launch Command Center HUD + WebSocket bridge
+mia serve</code></pre>
+          <p class="cli-note" id="copyStatus" aria-live="polite">Plug in Gemini, NVIDIA NIM (Nemotron), OpenAI, Ollama, or Anthropic anytime via <code>.env</code>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <div class="footer-brand">
+        <img src="assets/mia-logo.png" alt="Mia logo lockup" width="64" height="64" loading="lazy" />
+        <div>
+          <strong>MIA</strong>
+          <p>MIT Licensed · Built by <a href="https://github.com/iganga360" target="_blank" rel="noopener">@iganga360</a> &amp; contributor <a href="https://github.com/K0UND1NYA" target="_blank" rel="noopener">@K0UND1NYA</a></p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/iganga360/mia" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/iganga360/mia/releases/tag/v1.1.0" target="_blank" rel="noopener">Release v1.1.0</a>
+        <a href="https://github.com/iganga360/mia/blob/main/docs/RESEARCH.md" target="_blank" rel="noopener">Research</a>
+        <a href="https://www.canva.com/d/1FWfqctRc8r0HL3" target="_blank" rel="noopener">Canva Banner</a>
+        <a href="https://www.canva.com/d/YofxtNaarAk-zfG" target="_blank" rel="noopener">Canva Poster</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
