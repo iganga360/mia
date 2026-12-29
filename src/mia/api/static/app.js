@@ -10,11 +10,20 @@
     const feed = $("chatFeed");
     const box = document.createElement("div");
     box.className = `msg ${role}`;
-    box.textContent = text;
+    $("welcome").hidden = true;
+    const label = document.createElement("strong");
+    label.textContent = role === "user" ? "You" : "Mia";
+    const body = document.createElement("div");
+    body.dir = "auto";
+    body.textContent = text;
+    box.append(label, body);
+    if (!sending) $("clearChat").disabled = false;
     if (meta) {
-      const m = document.createElement("span");
+      const m = document.createElement("details");
       m.className = "meta";
-      m.textContent = meta;
+      const summary = document.createElement("summary");
+      summary.textContent = "Details";
+      m.append(summary, meta);
       box.appendChild(m);
     }
     feed.appendChild(box);
@@ -26,6 +35,7 @@
       headers: { "Content-Type": "application/json" },
       ...opts,
     });
+    if (!res.ok) throw new Error("HTTP " + res.status);
     return res.json();
   }
 
@@ -209,35 +219,78 @@
     $("confirmDialog").showModal();
   }
 
-  async function sendMessage(text) {
-    addMessage("user", text);
-    const resp = await api("/api/chat", {
-      method: "POST",
-      body: JSON.stringify({ message: text }),
-    });
-    const t = resp.thought;
-    const meta = `lang=${resp.language} · intent=${t.intent} · mode=${t.mode} · mood=${t.mia_affect.mood_label}` +
-      (resp.promoted_to ? ` · ★ PROMOTED: ${resp.promoted_to}` : "");
-    addMessage("mia", resp.reply, meta);
-    if (resp.pending_confirmations && resp.pending_confirmations.length) {
-      const first = resp.pending_confirmations[0];
-      openConfirmDialog(first.id, first.reason);
+  let sending = false;
+  const input = $("chatInput");
+  const status = $("chatStatus");
+  const resizeInput = () => {
+    input.style.height = "auto";
+    input.style.height = input.scrollHeight + 2 + "px";
+  };
+  input.addEventListener("input", resizeInput);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
+      event.preventDefault();
+      $("chatForm").requestSubmit();
     }
-    await refreshAll();
-  }
+  });
 
-  // Wire UI handlers
-  $("chatForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const input = $("chatInput");
+  $("viewToggle").addEventListener("click", () => {
+    const chat = document.body.classList.toggle("chat-mode");
+    $("viewToggle").textContent = chat ? "Dashboard" : "Chat";
+    $("chatFeed").scrollTop = $("chatFeed").scrollHeight;
+  });
+  $("clearChat").addEventListener("click", () => {
+    $("chatFeed").replaceChildren();
+    $("welcome").hidden = false;
+    $("clearChat").disabled = true;
+    status.textContent = "View cleared. Mia’s saved memories are unchanged.";
+    input.focus();
+  });
+
+  $("chatForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
     const text = input.value.trim();
-    if (!text) return;
+    if (!text || sending) return;
+    sending = true;
+    $("sendBtn").disabled = $("clearChat").disabled = true;
     input.value = "";
-    await sendMessage(text);
+    resizeInput();
+    input.focus();
+    status.textContent = "Mia is thinking…";
+    addMessage("user", text);
+    try {
+      const resp = await api("/api/chat", {
+        method: "POST",
+        body: JSON.stringify({ message: text }),
+      });
+      if (typeof resp.reply !== "string") throw new Error("Missing reply");
+      const t = resp.thought;
+      const meta = t ? [resp.language, t.intent, t.mode, t.mia_affect?.mood_label,
+        resp.promoted_to && "Promoted to " + resp.promoted_to].filter(Boolean).join(" · ") : "";
+      addMessage("mia", resp.reply, meta);
+      status.textContent = "";
+      const first = resp.pending_confirmations?.[0];
+      if (first && !activeConfirmId) openConfirmDialog(first.id, first.reason);
+    } catch (error) {
+      status.textContent = error.message === "HTTP 401" ? "Mia requires bridge authentication."
+        : "No reply received. Check device actions before sending again.";
+      if (!input.value) input.value = text;
+      resizeInput();
+    } finally {
+      sending = false;
+      $("sendBtn").disabled = $("clearChat").disabled = false;
+    }
+    refreshAll().catch(() => {
+      if (!sending && !status.textContent) status.textContent = "Dashboard refresh failed.";
+    });
   });
 
   document.querySelectorAll(".chip").forEach((chip) => {
-    chip.addEventListener("click", () => sendMessage(chip.dataset.msg));
+    chip.addEventListener("click", () => {
+      input.value = chip.dataset.msg;
+      resizeInput();
+      input.focus();
+    });
   });
 
   document.querySelectorAll(".tab").forEach((tab) => {
@@ -302,6 +355,7 @@
     }
   });
 
-  addMessage("mia", "Hello! I'm Mia — born at Stage 1 with 9-month prenatal scaffolding. Teach me, talk in any language, or control your devices safely.", "Ready");
-  refreshAll();
+  refreshAll().catch(() => {
+    if (!sending) status.textContent = "Unable to load the dashboard. Check your connection.";
+  });
 })();
