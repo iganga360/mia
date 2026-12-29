@@ -41,7 +41,17 @@ class MiaBrain:
         llm: LLMProvider | None = None,
     ) -> None:
         self.settings = settings or MiaSettings()
-        self.store = MiaStore(self.settings.db_path)
+        if self.settings.mongodb_uri:
+            try:
+                from mia.memory.mongo import MongoStore
+            except ImportError:
+                raise RuntimeError("Install mia-agent[mongo] to use MongoDB.") from None
+            try:
+                self.store = MongoStore(self.settings.mongodb_uri, self.settings.mongodb_database)
+            except Exception:
+                raise RuntimeError("MongoDB unavailable. Check connection and database permissions.") from None
+        else:
+            self.store = MiaStore(self.settings.db_path)
         self.memory = MemoryManager(
             self.store,
             working_capacity=self.settings.working_memory_capacity,
@@ -71,6 +81,7 @@ class MiaBrain:
             "growth": snap.model_dump(mode="json"),
             "mood": self.emotion.current_mood().model_dump(mode="json"),
             "memory": self.memory.stats(),
+            "storage": "mongodb" if self.settings.mongodb_uri else "sqlite",
             "safety": self.safety.status(),
             "devices_count": len(self.registry.list_devices()),
         }
@@ -179,6 +190,9 @@ class MiaBrain:
         # Retrieve episodic & semantic context (CoALA Retrieve)
         recalled_eps = self.memory.recall_episodes(text, affect=user_affect, limit=4, touch=True)
         recalled_facts_objs = self.memory.recall_facts(text, limit=5)
+        # Keep free-form private notes out of the model's system prompt.
+        if parsed.intent != "recall":
+            recalled_facts_objs = [t for t in recalled_facts_objs if t.predicate != "note"]
         recalled_facts = [f"{t.subject} {t.predicate.replace('_', ' ')} {t.object}" for t in recalled_facts_objs]
 
         # Record any immediately stated personal facts into bi-temporal semantic memory.
@@ -348,7 +362,7 @@ class MiaBrain:
             outcome=outcome,
             importance=importance,
             reflection=reflection_note,
-            metadata={"candidate_facts": parsed.candidate_facts},
+            metadata={"candidate_facts": parsed.candidate_facts, "facts_applied": True},
         )
         self.memory.record_episode(episode)
 

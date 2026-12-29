@@ -9,6 +9,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -45,7 +55,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -362,6 +374,20 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
+private fun Modifier.enterSoftly(animate: Boolean, offset: Int = 0): Modifier {
+    val progress = remember { Animatable(if (animate) 0f else 1f) }
+    LaunchedEffect(Unit) {
+        if (animate) progress.animateTo(1f, tween(240, easing = FastOutSlowInEasing))
+    }
+    return graphicsLayer {
+        val remaining = 1f - progress.value
+        alpha = progress.value
+        translationX = offset.dp.toPx() * remaining
+        translationY = if (offset == 0) 8.dp.toPx() * remaining else 0f
+    }
+}
+
+@Composable
 private fun MiaCompanionApp(
     wsUrl: String,
     token: String,
@@ -406,6 +432,7 @@ private fun MiaCompanionApp(
     onOpenNotifications: () -> Unit,
 ) {
     var tabIndex by androidx.compose.runtime.remember { mutableIntStateOf(0) }
+    var direction by remember { mutableIntStateOf(16) }
     var prompt by androidx.compose.runtime.remember { mutableStateOf("") }
 
     Column(
@@ -421,17 +448,27 @@ private fun MiaCompanionApp(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column {
+            Image(
+                painter = painterResource(R.mipmap.ic_launcher),
+                contentDescription = null,
+                modifier = Modifier.size(44.dp).clip(RoundedCornerShape(22.dp)),
+            )
+            Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
                 Text("MIA", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
                 Text("$stageLabel · $xpValue XP", color = CyanAccent, fontSize = 12.sp)
             }
-            Column(horizontalAlignment = Alignment.End) {
+            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                 Text(if (connected) "● $statusText" else "○ $statusText", color = if (connected) EmeraldAccent else Color(0xFF94A3B8), fontSize = 12.sp)
                 Text("Mood: $moodLabel", color = VioletAccent, fontSize = 11.sp)
             }
         }
+        val stageProgress = animateFloatAsState(
+            targetValue = progressNext.coerceIn(0f, 1f),
+            animationSpec = tween(400),
+            label = "Stage progress",
+        )
         LinearProgressIndicator(
-            progress = { progressNext.coerceIn(0f, 1f) },
+            progress = { stageProgress.value },
             modifier = Modifier.fillMaxWidth().height(6.dp),
             color = CyanAccent,
             trackColor = CardDark,
@@ -439,123 +476,133 @@ private fun MiaCompanionApp(
 
         TabRow(selectedTabIndex = tabIndex, containerColor = CardDark, contentColor = CyanAccent) {
             listOf("Chat & Voice", "Growth & Safety", "Bridge").forEachIndexed { idx, title ->
-                Tab(selected = tabIndex == idx, onClick = { tabIndex = idx }, text = { Text(title, fontSize = 12.sp) })
+                Tab(selected = tabIndex == idx, onClick = {
+                    direction = if (idx > tabIndex) 16 else -16
+                    tabIndex = idx
+                }, text = { Text(title, fontSize = 12.sp) })
             }
         }
 
-        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            when (tabIndex) {
-                0 -> {
-                    Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        MiaVoiceController.supportedLanguages.forEach { (code, label) ->
-                            FilterChip(selected = selectedLang == code, onClick = { onLangSelect(code) }, label = { Text(label) })
-                        }
-                    }
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Auto-Speak Replies (TTS)", color = Color(0xFFCBD5E1), fontSize = 12.sp)
-                        Switch(checked = autoSpeak, onCheckedChange = onAutoSpeakToggle)
-                    }
-                    messages.takeLast(16).forEach { bubble ->
-                        Card(
-                            colors = CardDefaults.cardColors(containerColor = if (bubble.isUser) Color(0xFF1A2540) else CardDark),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Column(modifier = Modifier.padding(10.dp)) {
-                                Text(bubble.text, color = Color.White, fontSize = 13.sp)
-                                if (bubble.meta.isNotBlank()) {
-                                    Text(bubble.meta, color = CyanAccent, fontSize = 10.sp)
-                                }
+        val scrollStates = listOf(rememberScrollState(), rememberScrollState(), rememberScrollState())
+        key(tabIndex) {
+            Column(modifier = Modifier.weight(1f).enterSoftly(true, direction).verticalScroll(scrollStates[tabIndex]), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                when (tabIndex) {
+                    0 -> {
+                        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            MiaVoiceController.supportedLanguages.forEach { (code, label) ->
+                                FilterChip(selected = selectedLang == code, onClick = { onLangSelect(code) }, label = { Text(label) })
                             }
                         }
-                    }
-                    Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf("Check my battery", "Turn on living room light", "Unlock front door", "What do you remember?", "Status").forEach { q ->
-                            OutlinedButton(onClick = { onSendChat(q) }) { Text(q, fontSize = 11.sp, color = CyanAccent) }
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("Auto-Speak Replies (TTS)", color = Color(0xFFCBD5E1), fontSize = 12.sp)
+                            Switch(checked = autoSpeak, onCheckedChange = onAutoSpeakToggle)
                         }
-                    }
-                    OutlinedTextField(
-                        value = prompt,
-                        onValueChange = { prompt = it },
-                        label = { Text("Message Mia...") },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        Button(
-                            onClick = {
-                                if (prompt.isNotBlank()) {
-                                    onSendChat(prompt.trim())
-                                    prompt = ""
-                                }
-                            },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = CyanAccent, contentColor = BgDark),
-                        ) { Text("Send") }
-                        Button(
-                            onClick = onVoiceClick,
-                            colors = ButtonDefaults.buttonColors(containerColor = if (isListening) DangerRed else VioletAccent, contentColor = BgDark),
-                        ) { Text(if (isListening) "Stop Mic" else "Speak") }
-                    }
-                }
-
-                1 -> {
-                    Card(colors = CardDefaults.cardColors(containerColor = CardDark), shape = RoundedCornerShape(14.dp)) {
-                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Developmental Metrics", color = Color.White, fontWeight = FontWeight.SemiBold)
-                            Text("Episodes: $episodesCount  ·  Facts: $factsCount  ·  Verified Skills: $skillsCount  ·  Sleeps: $sleepCycles", color = Color(0xFFCBD5E1), fontSize = 12.sp)
-                            Text("PAD Affect  →  P=${"%.2f".format(pleasure)}  A=${"%.2f".format(arousal)}  D=${"%.2f".format(dominance)}", color = VioletAccent, fontSize = 12.sp)
-                            Button(onClick = onSleep, colors = ButtonDefaults.buttonColors(containerColor = VioletAccent, contentColor = BgDark)) {
-                                Text("Run Sleep Consolidation")
-                            }
-                        }
-                    }
-
-                    Card(colors = CardDefaults.cardColors(containerColor = CardDark), shape = RoundedCornerShape(14.dp)) {
-                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Pending Safety Confirmations (${pendingTickets.size})", color = Color.White, fontWeight = FontWeight.SemiBold)
-                            if (pendingTickets.isEmpty()) {
-                                Text("All clear — no high-risk actions awaiting approval.", color = EmeraldAccent, fontSize = 12.sp)
-                            } else {
-                                pendingTickets.forEach { t ->
-                                    Text("${t.id}: ${t.reason}", color = Color(0xFFFCA5A5), fontSize = 12.sp)
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        OutlinedButton(onClick = { onResolveTicket(t.id, false) }) { Text("Deny") }
-                                        Button(onClick = { onResolveTicket(t.id, true) }, colors = ButtonDefaults.buttonColors(containerColor = DangerRed, contentColor = Color.White)) { Text("Approve") }
+                        val initialCount = remember { messages.size }
+                        for (index in (messages.size - 16).coerceAtLeast(0) until messages.size) {
+                            val bubble = messages[index]
+                            key(index) {
+                                Card(
+                                    colors = CardDefaults.cardColors(containerColor = if (bubble.isUser) Color(0xFF1A2540) else CardDark),
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.fillMaxWidth().enterSoftly(index >= initialCount),
+                                ) {
+                                    Column(modifier = Modifier.padding(10.dp)) {
+                                        Text(bubble.text, color = Color.White, fontSize = 13.sp)
+                                        if (bubble.meta.isNotBlank()) {
+                                            Text(bubble.meta, color = CyanAccent, fontSize = 10.sp)
+                                        }
                                     }
                                 }
                             }
                         }
+                        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("Check my battery", "Turn on living room light", "Unlock front door", "What do you remember?", "Status").forEach { q ->
+                                OutlinedButton(onClick = { onSendChat(q) }) { Text(q, fontSize = 11.sp, color = CyanAccent) }
+                            }
+                        }
+                        OutlinedTextField(
+                            value = prompt,
+                            onValueChange = { prompt = it },
+                            label = { Text("Message Mia...") },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            Button(
+                                onClick = {
+                                    if (prompt.isNotBlank()) {
+                                        onSendChat(prompt.trim())
+                                        prompt = ""
+                                    }
+                                },
+                                modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.buttonColors(containerColor = CyanAccent, contentColor = BgDark),
+                            ) { Text("Send") }
+                            Button(
+                                onClick = onVoiceClick,
+                                colors = ButtonDefaults.buttonColors(containerColor = if (isListening) DangerRed else VioletAccent, contentColor = BgDark),
+                            ) { Text(if (isListening) "Stop Mic" else "Speak") }
+                        }
                     }
 
-                    Card(colors = CardDefaults.cardColors(containerColor = CardDark), shape = RoundedCornerShape(14.dp)) {
-                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Android Permissions", color = Color.White, fontWeight = FontWeight.SemiBold)
-                            Text("Accessibility Control: ${if (permissions.accessibilityEnabled) "ON" else "OFF"}", color = if (permissions.accessibilityEnabled) EmeraldAccent else Color(0xFFFBBF24), fontSize = 12.sp)
-                            Text("Notification Context: ${if (permissions.notificationListenerEnabled) "ON" else "OFF"}", color = if (permissions.notificationListenerEnabled) EmeraldAccent else Color(0xFFFBBF24), fontSize = 12.sp)
-                            Text("Microphone (Voice STT): ${if (permissions.microphoneGranted) "GRANTED" else "ASK ON USE"}", color = Color(0xFFCBD5E1), fontSize = 12.sp)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(onClick = onOpenAccessibility) { Text("Accessibility", fontSize = 11.sp) }
-                                OutlinedButton(onClick = onOpenNotifications) { Text("Notifications", fontSize = 11.sp) }
+                    1 -> {
+                        Card(colors = CardDefaults.cardColors(containerColor = CardDark), shape = RoundedCornerShape(14.dp)) {
+                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("Developmental Metrics", color = Color.White, fontWeight = FontWeight.SemiBold)
+                                Text("Episodes: $episodesCount  ·  Facts: $factsCount  ·  Verified Skills: $skillsCount  ·  Sleeps: $sleepCycles", color = Color(0xFFCBD5E1), fontSize = 12.sp)
+                                Text("PAD Affect  →  P=${"%.2f".format(pleasure)}  A=${"%.2f".format(arousal)}  D=${"%.2f".format(dominance)}", color = VioletAccent, fontSize = 12.sp)
+                                Button(onClick = onSleep, colors = ButtonDefaults.buttonColors(containerColor = VioletAccent, contentColor = BgDark)) {
+                                    Text("Run Sleep Consolidation")
+                                }
+                            }
+                        }
+
+                        Card(colors = CardDefaults.cardColors(containerColor = CardDark), shape = RoundedCornerShape(14.dp)) {
+                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Pending Safety Confirmations (${pendingTickets.size})", color = Color.White, fontWeight = FontWeight.SemiBold)
+                                if (pendingTickets.isEmpty()) {
+                                    Text("All clear — no high-risk actions awaiting approval.", color = EmeraldAccent, fontSize = 12.sp)
+                                } else {
+                                    pendingTickets.forEach { t ->
+                                        Text("${t.id}: ${t.reason}", color = Color(0xFFFCA5A5), fontSize = 12.sp)
+                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            OutlinedButton(onClick = { onResolveTicket(t.id, false) }) { Text("Deny") }
+                                            Button(onClick = { onResolveTicket(t.id, true) }, colors = ButtonDefaults.buttonColors(containerColor = DangerRed, contentColor = Color.White)) { Text("Approve") }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Card(colors = CardDefaults.cardColors(containerColor = CardDark), shape = RoundedCornerShape(14.dp)) {
+                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("Android Permissions", color = Color.White, fontWeight = FontWeight.SemiBold)
+                                Text("Accessibility Control: ${if (permissions.accessibilityEnabled) "ON" else "OFF"}", color = if (permissions.accessibilityEnabled) EmeraldAccent else Color(0xFFFBBF24), fontSize = 12.sp)
+                                Text("Notification Context: ${if (permissions.notificationListenerEnabled) "ON" else "OFF"}", color = if (permissions.notificationListenerEnabled) EmeraldAccent else Color(0xFFFBBF24), fontSize = 12.sp)
+                                Text("Microphone (Voice STT): ${if (permissions.microphoneGranted) "GRANTED" else "ASK ON USE"}", color = Color(0xFFCBD5E1), fontSize = 12.sp)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedButton(onClick = onOpenAccessibility) { Text("Accessibility", fontSize = 11.sp) }
+                                    OutlinedButton(onClick = onOpenNotifications) { Text("Notifications", fontSize = 11.sp) }
+                                }
                             }
                         }
                     }
-                }
 
-                2 -> {
-                    Card(colors = CardDefaults.cardColors(containerColor = CardDark), shape = RoundedCornerShape(14.dp)) {
-                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Mia Brain WebSocket Bridge", color = Color.White, fontWeight = FontWeight.SemiBold)
-                            OutlinedTextField(value = wsUrl, onValueChange = onWsUrlChange, label = { Text("Server WebSocket URL") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                            OutlinedTextField(value = token, onValueChange = onTokenChange, label = { Text("Optional Bridge Token") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                            OutlinedTextField(value = deviceId, onValueChange = onDeviceIdChange, label = { Text("Device ID") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                            OutlinedTextField(value = deviceName, onValueChange = onDeviceNameChange, label = { Text("Device Name") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(onClick = onConnect, colors = ButtonDefaults.buttonColors(containerColor = CyanAccent, contentColor = BgDark)) { Text("Connect") }
-                                OutlinedButton(onClick = onDisconnect) { Text("Disconnect") }
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(onClick = onSendTelemetry) { Text("Send Telemetry", fontSize = 11.sp) }
-                                OutlinedButton(onClick = onToggleService) { Text("Keep Alive Notif", fontSize = 11.sp) }
+                    2 -> {
+                        Card(colors = CardDefaults.cardColors(containerColor = CardDark), shape = RoundedCornerShape(14.dp)) {
+                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Mia Brain WebSocket Bridge", color = Color.White, fontWeight = FontWeight.SemiBold)
+                                OutlinedTextField(value = wsUrl, onValueChange = onWsUrlChange, label = { Text("Server WebSocket URL") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                                OutlinedTextField(value = token, onValueChange = onTokenChange, label = { Text("Optional Bridge Token") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                                OutlinedTextField(value = deviceId, onValueChange = onDeviceIdChange, label = { Text("Device ID") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                                OutlinedTextField(value = deviceName, onValueChange = onDeviceNameChange, label = { Text("Device Name") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(onClick = onConnect, colors = ButtonDefaults.buttonColors(containerColor = CyanAccent, contentColor = BgDark)) { Text("Connect") }
+                                    OutlinedButton(onClick = onDisconnect) { Text("Disconnect") }
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedButton(onClick = onSendTelemetry) { Text("Send Telemetry", fontSize = 11.sp) }
+                                    OutlinedButton(onClick = onToggleService) { Text("Keep Alive Notif", fontSize = 11.sp) }
+                                }
                             }
                         }
                     }

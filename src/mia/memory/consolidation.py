@@ -27,6 +27,8 @@ class SleepConsolidator:
         trajectory_groups: dict[tuple[str, tuple[tuple[str, str], ...]], list[dict[str, Any]]] = defaultdict(list)
 
         for ep in reversed(episodes):
+            if (ep.user_feedback or 0) < 0:
+                continue
             retention = ebbinghaus_retention(
                 ep.timestamp,
                 importance=ep.importance,
@@ -52,7 +54,9 @@ class SleepConsolidator:
                 self.memory.store.bump_episode_access(ep.id)
 
             # Extract pending semantic facts attached during perception.
-            for fact in ep.metadata.get("candidate_facts", []):
+            # Chat has already written these facts. Replaying them can undo a correction.
+            pending_facts = [] if ep.metadata.get("facts_applied") else ep.metadata.get("candidate_facts", [])
+            for fact in pending_facts:
                 subject = fact.get("subject", "user")
                 predicate = fact.get("predicate", "")
                 obj = fact.get("object", "")
