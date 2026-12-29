@@ -138,6 +138,21 @@ class LanguageEngine:
         entities: dict[str, Any] = {}
         facts: list[dict[str, Any]] = []
 
+        if any(p in low for p in ("emergency stop", "kill switch", "freeze all", "stop everything")):
+            return ParsedUtterance(clean, lang, lang_name, "kill_switch", entities, facts, 0.95)
+
+        # Explicit notes are data, even when their text resembles a device command.
+        note = re.fullmatch(r"remember that\s+(.+)", clean, re.I | re.S)
+        if note:
+            facts.append({"subject": "user", "predicate": "note", "object": note[1].strip()})
+            return ParsedUtterance(clean, lang, lang_name, "share_fact", entities, facts, 0.98)
+
+        favorite = re.fullmatch(r"my favou?rite ([\w -]{1,32}) is ([^.!?]{1,80})[.!]?", clean, re.I)
+        if favorite:
+            key = "favorite_" + "_".join(favorite[1].lower().split())
+            facts.append({"subject": "user", "predicate": key, "object": favorite[2].strip()})
+            return ParsedUtterance(clean, lang, lang_name, "share_fact", entities, facts, 0.95)
+
         # --- Semantic fact extraction (natural personal statements) ---
         name_match = re.search(
             r"(?:my name is|i am called|call me)\s+([A-Za-z][A-Za-z'-]*(?:\s+(?!and\b|but\b|from\b|in\b)[A-Za-z'-]+)?)",
@@ -195,9 +210,6 @@ class LanguageEngine:
 
         if any(p in low for p in ("list devices", "connected devices", "show devices", "what devices")):
             return ParsedUtterance(clean, lang, lang_name, "list_devices", entities, facts, 0.90)
-
-        if any(p in low for p in ("emergency stop", "kill switch", "freeze all", "stop everything")):
-            return ParsedUtterance(clean, lang, lang_name, "kill_switch", entities, facts, 0.95)
 
         if any(p in low for p in ("battery", "charge level", "ಬ್ಯಾಟರಿ", "बैटरी")):
             entities["device_id"] = "android-sim"

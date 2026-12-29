@@ -28,6 +28,41 @@
     }
     feed.appendChild(box);
     feed.scrollTop = feed.scrollHeight;
+    return box;
+  }
+
+  function addFeedback(box, episodeId) {
+    const row = document.createElement("div");
+    row.className = "quick-prompts";
+    row.style.justifyContent = "start";
+    row.style.marginTop = ".5rem";
+    const result = document.createElement("span");
+    result.className = "hint";
+    result.setAttribute("role", "status");
+    for (const [label, score] of [["Helpful", 1], ["Not helpful", -1]]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "chip";
+      button.textContent = label;
+      button.addEventListener("click", async () => {
+        const buttons = row.querySelectorAll("button");
+        buttons.forEach(b => b.disabled = true);
+        try {
+          await api("/api/episodes/" + encodeURIComponent(episodeId) + "/feedback", {
+            method: "POST", body: JSON.stringify({score}),
+          });
+          buttons.forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+          result.textContent = score > 0 ? "Prioritized for similar requests." : "Excluded from episode recall.";
+        } catch {
+          result.textContent = "Feedback wasn’t saved. Try again.";
+        } finally {
+          buttons.forEach(b => b.disabled = false);
+        }
+      });
+      row.append(button);
+    }
+    row.append(result);
+    box.append(row);
   }
 
   async function api(path, opts = {}) {
@@ -59,7 +94,7 @@
 
     $("stageBadge").textContent = `Stage ${g.stage} · ${g.stage_name}`;
     $("moodBadge").textContent = `Mood: ${m.mood_label}`;
-    $("providerBadge").textContent = `Brain: ${s.llm_provider}`;
+    $("providerBadge").textContent = `Brain: ${s.llm_provider} · ${s.storage || "local"}`;
     $("xpText").textContent = `${g.experience_points} XP`;
     $("safetyState").textContent = killed ? "KILL SWITCH ACTIVE" : "Safety Armed";
     $("killBtn").textContent = killed ? "Resume Mia" : "Kill Switch";
@@ -267,7 +302,9 @@
       const t = resp.thought;
       const meta = t ? [resp.language, t.intent, t.mode, t.mia_affect?.mood_label,
         resp.promoted_to && "Promoted to " + resp.promoted_to].filter(Boolean).join(" · ") : "";
-      addMessage("mia", resp.reply, meta);
+      const box = addMessage("mia", resp.reply, meta);
+      if (resp.episode_id) addFeedback(box, resp.episode_id);
+      $("chatFeed").scrollTop = $("chatFeed").scrollHeight;
       status.textContent = "";
       const first = resp.pending_confirmations?.[0];
       if (first && !activeConfirmId) openConfirmDialog(first.id, first.reason);

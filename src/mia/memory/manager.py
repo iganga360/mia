@@ -113,6 +113,8 @@ class MemoryManager:
         candidates = self.store.list_episodes(limit=250)
         scored: list[tuple[Episode, float]] = []
         for ep in candidates:
+            if (ep.user_feedback or 0) < 0:
+                continue
             lex = lexical_overlap(q_tokens, f"{ep.user_input} {ep.mia_response} {ep.intent}")
             ret = ebbinghaus_retention(
                 ep.timestamp,
@@ -125,6 +127,8 @@ class MemoryManager:
             score = 0.45 * lex + 0.25 * ret + 0.20 * ep.importance + 0.10 * aff
             if q_tokens and lex == 0.0 and score < 0.35:
                 continue
+            if lex > 0:
+                score += 0.20 * (ep.user_feedback or 0)
             scored.append((ep, round(score, 4)))
         scored.sort(key=lambda pair: pair[1], reverse=True)
         top = scored[:limit]
@@ -164,7 +168,7 @@ class MemoryManager:
                 return existing, False
 
         superseded = False
-        if p_clean in FUNCTIONAL_PREDICATES:
+        if p_clean in FUNCTIONAL_PREDICATES or p_clean.startswith("favorite_"):
             for existing in active:
                 existing.valid_until = now
                 existing.invalidated_at = now

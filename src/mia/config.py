@@ -92,6 +92,13 @@ class MiaSettings:
     base_memory_half_life_hours: float = 72.0
     scaffold_confidence_threshold: float = 0.45
 
+    mongodb_uri: str | None = field(
+        default_factory=lambda: os.getenv("MIA_MONGODB_URI") or None, repr=False
+    )
+    mongodb_database: str | None = field(
+        default_factory=lambda: os.getenv("MIA_MONGODB_DATABASE") or None
+    )
+
     @property
     def db_path(self) -> Path:
         self.data_dir.mkdir(parents=True, exist_ok=True)
