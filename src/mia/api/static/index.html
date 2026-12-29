@@ -7,7 +7,7 @@
   <title>Mia — Developmental AI Command Center</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
-<body>
+<body class="chat-mode">
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
@@ -17,6 +17,7 @@
           <p class="subtitle">Human-Inspired Developmental AI Agent</p>
         </div>
       </div>
+      <button type="button" class="btn secondary" id="viewToggle">Dashboard</button>
       <div class="topbar-actions">
         <span class="pill" id="stageBadge">Stage 1 · Newborn</span>
         <span class="pill mood-pill" id="moodBadge">Mood: calm</span>
@@ -30,29 +31,30 @@
     <main class="hud-grid">
       <section class="panel chat-panel" aria-labelledby="chatHeading">
         <div class="panel-head">
-          <h2 id="chatHeading">Live Dialogue &amp; Thought Trace</h2>
-          <span class="hint" id="langHint">25+ languages · Indic ready</span>
+          <h2 id="chatHeading">Chat with Mia</h2>
+          <button type="button" class="btn secondary" id="clearChat" disabled>Clear view</button>
         </div>
-        <div class="chat-feed" id="chatFeed" role="log" aria-live="polite"></div>
+        <div id="welcome">
+          <svg viewBox="0 0 96 96" width="84" height="84" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <ellipse cx="48" cy="48" rx="20" ry="42" transform="rotate(45 48 48)"/>
+            <ellipse cx="48" cy="48" rx="20" ry="42" transform="rotate(-45 48 48)"/>
+            <circle cx="48" cy="48" r="8" fill="currentColor"/>
+          </svg>
+          <h3>What’s on your mind?</h3>
+          <p>Chat in your language, recall a memory or check a device.</p>
+          <div class="quick-prompts">
+            <button type="button" class="chip" data-msg="ನಮಸ್ಕಾರ ಮಿಯಾ">ನಮಸ್ಕಾರ ಮಿಯಾ</button>
+            <button type="button" class="chip" data-msg="Check my battery">Check my battery</button>
+            <button type="button" class="chip" data-msg="What do you remember?">Recall a memory</button>
+          </div>
+        </div>
+        <div class="chat-feed" id="chatFeed" role="log" aria-label="Conversation" aria-live="polite"></div>
+        <div id="chatStatus" class="hint" role="status"></div>
         <form class="chat-form" id="chatForm">
-          <input
-            type="text"
-            id="chatInput"
-            name="message"
-            placeholder="Talk in English, ಕನ್ನಡ, हिन्दी, Español... or command a device"
-            autocomplete="off"
-            required
-          />
-          <button type="submit" class="btn primary">Send</button>
+          <textarea id="chatInput" name="message" rows="1" maxlength="4000" dir="auto"
+            aria-label="Message Mia" placeholder="Message Mia…" required></textarea>
+          <button type="submit" id="sendBtn" class="btn primary">Send ↑</button>
         </form>
-        <div class="quick-prompts">
-          <button type="button" class="chip" data-msg="Hello Mia! My name is Ganga.">Introduce</button>
-          <button type="button" class="chip" data-msg="ನಮಸ್ಕಾರ ಮಿಯಾ, ನನಗೆ ಕನ್ನಡ ಇಷ್ಟ">Kannada Greeting</button>
-          <button type="button" class="chip" data-msg="Check my battery">Phone Battery</button>
-          <button type="button" class="chip" data-msg="Turn on living room light">Living Room Light</button>
-          <button type="button" class="chip" data-msg="Unlock front door">Test Safety Gate</button>
-          <button type="button" class="chip" data-msg="What do you remember?">Recall Memory</button>
-        </div>
       </section>
 
       <section class="panel growth-panel" aria-labelledby="growthHeading">
