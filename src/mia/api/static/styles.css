@@ -337,7 +337,7 @@ dialog h1 { margin: 0 0 0.75rem; font-size: 1.15rem; }
   align-content: safe center;
   padding: 1rem 0;
 }
-#welcome svg { color: var(--cyan); filter: drop-shadow(0 0 14px #22d3ee55); }
+.welcome-logo { border-radius: 50%; box-shadow: 0 0 28px #22d3ee33, 0 8px 30px #8b5cf622; }
 #welcome h3 { font-size: clamp(1.4rem, 5cqi, 2.25rem); letter-spacing: -.04em; margin: .5rem 0; }
 #welcome p { color: var(--muted); font-size: .95rem; margin: 0 0 1.5rem; }
 .quick-prompts { justify-content: center; }
